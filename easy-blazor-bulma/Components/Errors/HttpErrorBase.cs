@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 
-namespace easy_blazor_bulma.Components.Errors;
+namespace easy_blazor_bulma;
 
 /// <summary>
 /// Base class to define common parameters and properties for HTTP error messages.

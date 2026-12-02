@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 
-namespace easy_blazor_bulma.Components.Elements;
+namespace easy_blazor_bulma;
 
 /// <summary>
 /// Base class to create various buttons with.

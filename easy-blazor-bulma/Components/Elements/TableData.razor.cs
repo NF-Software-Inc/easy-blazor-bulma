@@ -1,6 +1,4 @@
-﻿using easy_blazor_bulma.Components.Elements;
-
-namespace easy_blazor_bulma;
+﻿namespace easy_blazor_bulma;
 
 /// <summary>
 /// Creates a td element within a table.

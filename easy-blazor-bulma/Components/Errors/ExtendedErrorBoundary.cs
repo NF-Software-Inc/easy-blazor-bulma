@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using System.Net;
 
-namespace easy_blazor_bulma.Components.Errors;
+namespace easy_blazor_bulma;
 
 /// <summary>
 /// Extends the default error boundary to provide access to the current error details.
