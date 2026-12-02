@@ -8,15 +8,15 @@ namespace easy_blazor_bulma;
 /// <summary>
 /// An input component to display a value that cannot be edited. Any type is supported.
 /// </summary>
-/// <typeparam name="TValue"></typeparam>
+/// <typeparam name="TValue">The bound value type. Any type is supported, including nullable types.</typeparam>
 /// <remarks>
-/// <para>
-/// There is 1 additional attribute that can be used: icon-class. It applies CSS classes to the resulting element as per its name.
-/// </para>
-///
-/// <para>
-/// <see href="https://bulma.io/documentation/form/general/">Bulma Documentation</see>
-/// </para>
+/// <para>Use <see cref="DisplayFormat"/> or <see cref="Formatter"/> to customize the displayed text. <see cref="Formatter"/> takes precedence when both are set.</para>
+/// <para>Set <see cref="NullText"/> to display fallback text when the value is <see langword="null"/>, and <see cref="IsStatic"/> to render the value as static text without input styling.</para>
+/// <para><b>Additional attributes for custom styling:</b></para>
+/// <list type="bullet">
+///   <item><term><c>icon-class</c></term><description>Classes added to the icon displayed inside the input.</description></item>
+/// </list>
+/// <para><see href="https://bulma.io/documentation/form/general/">Bulma Documentation</see></para>
 /// </remarks>
 public partial class InputReadonly<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>
 {

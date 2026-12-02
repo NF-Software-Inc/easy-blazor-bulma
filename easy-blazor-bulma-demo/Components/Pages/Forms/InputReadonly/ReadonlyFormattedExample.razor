@@ -1,0 +1,24 @@
+@using System.ComponentModel.DataAnnotations
+
+@namespace easy_blazor_bulma_demo.Components.Pages.Forms
+
+<EditForm Model="InputModel">
+    <div class="field">
+        <Label For="() => InputModel.DateTest" TooltipMode="TooltipDisplayMode" />
+        <div class="control has-icons-left">
+            <InputReadonly @bind-Value="InputModel.DateTest" DisplayFormat="D" Icon="calendar_month" />
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private readonly PageModel InputModel = new();
+
+    private readonly TooltipOptions TooltipDisplayMode = TooltipOptions.Right | TooltipOptions.HasArrow | TooltipOptions.Multiline;
+
+    private class PageModel
+    {
+        [Display(Name = "Date Test", Description = "Input to test a readonly date value with custom formatting.")]
+        public DateTime DateTest { get; set; } = DateTime.Now;
+    }
+}

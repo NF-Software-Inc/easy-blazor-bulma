@@ -1,0 +1,24 @@
+@using System.ComponentModel.DataAnnotations
+
+@namespace easy_blazor_bulma_demo.Components.Pages.Forms
+
+<EditForm Model="InputModel">
+    <div class="field">
+        <Label For="() => InputModel.TextTest" TooltipMode="TooltipDisplayMode" />
+        <div class="control has-icons-left">
+            <InputReadonly @bind-Value="InputModel.TextTest" Icon="badge" />
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private readonly PageModel InputModel = new();
+
+    private readonly TooltipOptions TooltipDisplayMode = TooltipOptions.Right | TooltipOptions.HasArrow | TooltipOptions.Multiline;
+
+    private class PageModel
+    {
+        [Display(Name = "Text Test", Description = "Input to test a readonly text value.")]
+        public string TextTest { get; set; } = "Read only value";
+    }
+}
