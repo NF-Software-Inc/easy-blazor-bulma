@@ -9,17 +9,13 @@ namespace easy_blazor_bulma;
 /// <summary>
 /// Simplifies usage of the <see cref="InputRadioGroup{TValue}"/> and <see cref="InputRadio{TValue}"/> components.
 /// </summary>
-/// <typeparam name="TValue"></typeparam>
+/// <typeparam name="TValue">The type of object stored in the selected option. Nullable values are supported.</typeparam>
 /// <remarks>
-/// <para>
-/// There is 1 additional attribute that can be used: item-class.
-/// It will apply CSS classes to the resulting element as per its name.
-/// </para>
-///
-/// <para>
-/// By default the <c>is-primary</c> class is applied for item-class.
-/// Providing another Bulma color class will suppress the default so it can take effect.
-/// </para>
+/// Supply either an <see cref="Options"/> dictionary to map display labels to values, or <see cref="RadioOptions"/> with a <see cref="DisplayValue"/> function. Do not combine these configurations.
+/// <para><b>Additional attributes for custom styling:</b></para>
+/// <list type="bullet">
+///   <item><term><c>item-class</c></term><description>Classes added to each radio input. The <c>is-primary</c> color is applied by default; providing another Bulma color class replaces it.</description></item>
+/// </list>
 /// </remarks>
 public partial class InputRadioGroupObject<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>
 {

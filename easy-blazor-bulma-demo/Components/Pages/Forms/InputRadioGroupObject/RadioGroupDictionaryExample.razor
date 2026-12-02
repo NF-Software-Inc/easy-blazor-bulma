@@ -1,0 +1,51 @@
+@namespace easy_blazor_bulma_demo.Components.Pages.Forms
+
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <label class="label">Selected Employee (Dictionary)</label>
+                <InputRadioGroupObject @bind-Value="InputModel.SelectedEmployee" Options="EmployeeDictionaryOptions" />
+            </div>
+            <div class="field">
+                <button class="button" @onclick="VoteForJimbo">Vote for Jimbo!</button>
+            </div>
+        </EditForm>
+    </div>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Bind a radio group to a dictionary using <code>Options</code>. Dictionary <b>keys</b> provide the labels, "Nobody" explicitly selects <code>null</code>, and the button updates the bound value programmatically.</p>
+            <p class="help">Dictionary selection: @(InputModel.SelectedEmployee?.Name ?? "Nobody")</p>
+        </Message>
+    </div>
+</div>
+
+@code {
+    private readonly Dictionary<string, DemoEmployee?> EmployeeDictionaryOptions = new()
+    {
+        ["Nobody"] = null,
+        ["Jimbo Moneybags"] = new DemoEmployee { Id = 1, Name = "Jimbo Moneybags", Age = 30, Position = "Accountant" },
+        ["Suzy Goldenfold"] = new DemoEmployee { Id = 2, Name = "Suzy Goldenfold", Age = 18, Position = "Accountant" }
+    };
+
+    private readonly PageModel InputModel = new();
+
+    private void VoteForJimbo()
+    {
+        InputModel.SelectedEmployee = EmployeeDictionaryOptions["Jimbo Moneybags"];
+    }
+
+    private class PageModel
+    {
+        public DemoEmployee? SelectedEmployee { get; set; }
+    }
+
+    private class DemoEmployee
+    {
+        public int Id { get; init; }
+        public required string Name { get; init; }
+        public int Age { get; init; }
+        public required string Position { get; init; }
+    }
+}

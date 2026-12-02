@@ -1,0 +1,63 @@
+@namespace easy_blazor_bulma_demo.Components.Pages.Forms
+
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <label class="label">Selected Employee (Dynamic Attributes)</label>
+                <InputRadioGroupObject @bind-Value="InputModel.SelectedEmployee" Options="EmployeeDictionaryOptions" AdditionalAttributes="ControlAttributes" />
+            </div>
+            <div class="buttons">
+                <button type="button" class="button is-success" @onclick="EnableControl">Enable</button>
+                <button type="button" class="button is-danger" @onclick="DisableControl">Disable</button>
+                <button type="button" class="button is-warning" @onclick="MakeControlReadOnly">Make read-only</button>
+            </div>
+        </EditForm>
+    </div>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Pass HTML attributes dynamically via <code>AdditionalAttributes</code> to toggle <code>disabled</code> or <code>readonly</code> states at runtime.</p>
+            <p class="help">Dynamic attributes selection: @(InputModel.SelectedEmployee?.Name ?? "Nobody")</p>
+            <p class="help">State: @ControlState. Disable or make the control read-only, then enable it again to verify selection is preserved.</p>
+        </Message>
+    </div>
+</div>
+
+@code {
+    private readonly Dictionary<string, DemoEmployee?> EmployeeDictionaryOptions = new()
+    {
+        ["Nobody"] = null,
+        ["Jimbo Moneybags"] = new DemoEmployee { Id = 1, Name = "Jimbo Moneybags", Age = 30, Position = "Accountant" },
+        ["Suzy Goldenfold"] = new DemoEmployee { Id = 2, Name = "Suzy Goldenfold", Age = 18, Position = "Accountant" }
+    };
+
+    private readonly PageModel InputModel = new();
+
+    /// <summary>
+    /// Holds the dynamic HTML attributes for the radio group control. "disabled" or "readonly" attributes can be added or removed from this dictionary to change the control's behavior dynamically.
+    /// </summary>
+    private Dictionary<string, object> ControlAttributes = [];
+
+    private string ControlState =>
+        ControlAttributes.ContainsKey("disabled") ? "Disabled" :
+        ControlAttributes.ContainsKey("readonly") ? "Read-Only" :
+        "Enabled";
+
+    private void EnableControl() => ControlAttributes = [];
+    private void DisableControl() => ControlAttributes = new() { ["disabled"] = "disabled" };
+    private void MakeControlReadOnly() => ControlAttributes = new() { ["readonly"] = "readonly" };
+
+    private class PageModel
+    {
+        public DemoEmployee? SelectedEmployee { get; set; }
+    }
+
+    private class DemoEmployee
+    {
+        public int Id { get; init; }
+        public required string Name { get; init; }
+        public int Age { get; init; }
+        public required string Position { get; init; }
+    }
+}
