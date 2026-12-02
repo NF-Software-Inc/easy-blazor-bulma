@@ -1,0 +1,14 @@
+﻿@namespace easy_blazor_bulma
+@inherits ComponentBase
+
+<table class="@MainCssClass" @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)'>
+	@if (TableHead != null)
+	{
+		<thead class='@AdditionalAttributes.GetValue("thead-class")'>
+			@TableHead
+		</thead>
+	}
+	<tbody class='@AdditionalAttributes.GetValue("tbody-class")'>
+		@(TableBody ?? ChildContent)
+	</tbody>
+</table>

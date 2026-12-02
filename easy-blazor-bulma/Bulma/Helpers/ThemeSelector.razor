@@ -1,7 +1,0 @@
-﻿@namespace easy_blazor_bulma
-@inherits ComponentBase
-
-<a class="@MainCssClass" @onclick="ToggleMode" @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)'>
-	<span class="material-icons mr-2" aria-hidden="true">@Icon</span>
-	<span>@(IsDarkMode ? "Dark Mode" : "Light Mode")</span>
-</a>
