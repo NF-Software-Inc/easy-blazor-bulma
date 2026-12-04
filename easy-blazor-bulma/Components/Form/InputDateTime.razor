@@ -3,8 +3,8 @@
 @inherits EasyInputBase<TValue>
 @typeparam TValue
 
-<div class="datetimepicker-parent">
-    <input type="text" class="@MainCssClass" value='@CurrentValueAsString' onfocusin="this.select();" @ref=Element @onchange='OnChange' @onclick='OpenPopout' @onfocus='OnMainInputFocus' @onfocusout='OnMainInputFocusOut' @onkeydown='CheckKeyPress' @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)' />
+<div class="datetimepicker-parent" @attributes='AdditionalAttributes.GetFilteredAttributes(EventFilter, true)'>
+    <input type="text" class="@MainCssClass" value='@CurrentValueAsString' onfocusin="this.select();" @ref=Element @onchange='OnChange' @onclick='OpenPopout' @onfocus='OnMainInputFocus' @onfocusout='OnMainInputFocusOut' @onkeydown='CheckKeyPress' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
 
     @if (string.IsNullOrWhiteSpace(Icon) == false)
     {
@@ -21,7 +21,7 @@
     <div class='@TimePickerCssClass'>
         @if (Options.HasFlag(InputDateTimeOptions.ClickPopout))
         {
-            <div class="datetimepicker-background" @onclick='() => ClosePopout()'></div>
+            <div class="datetimepicker-background" @onclick='() => ClosePopout()' @onclick:stopPropagation="true"></div>
         }
 
         @if (Options.HasFlag(InputDateTimeOptions.ShowDate))
@@ -62,14 +62,14 @@
                     </div>
                 </div>
                 <div class="datepicker-nav">
-                    <button type="button" class="button is-small is-rounded" @onclick='() => UpdatePopoutValue(false)' disabled='@(DisplayMode != PopoutDisplayMode.Calendar)'>
+                    <button type="button" class="button is-small is-rounded" @onclick='() => UpdatePopoutValue(false)' @onclick:stopPropagation="true" disabled='@(DisplayMode != PopoutDisplayMode.Calendar)'>
                         <span class="material-icons icon">arrow_back</span>
                     </button>
                     <div>
                         <span class="is-clickable" @onclick='() => UpdateDisplayMode(PopoutDisplayMode.Months)' @onclick:stopPropagation="true">@PopoutValue.ToString("MMMM", DisplayProvider)</span>
                         <span class="is-clickable has-text-weight-bold" @onclick='() => UpdateDisplayMode(PopoutDisplayMode.Years)' @onclick:stopPropagation="true">@PopoutValue.ToString("yyyy", DisplayProvider)</span>
                     </div>
-                    <button type="button" class="button is-small is-rounded" @onclick='() => UpdatePopoutValue(true)' disabled='@(DisplayMode != PopoutDisplayMode.Calendar)'>
+                    <button type="button" class="button is-small is-rounded" @onclick='() => UpdatePopoutValue(true)' @onclick:stopPropagation="true" disabled='@(DisplayMode != PopoutDisplayMode.Calendar)'>
                         <span class="material-icons icon">arrow_forward</span>
                     </button>
                 </div>
@@ -87,11 +87,11 @@
                                 <div class='@(PopoutValue.Month == date.Month ? "datepicker-date is-current-month" : "datepicker-date")'>
                                     @if (Options.HasFlag(InputDateTimeOptions.CloseOnDateClicked))
                                     {
-                                        <button type="button" class='@(PopoutValue.Date == date.Date ? "date-item is-active" : "date-item")' @onclick='() => ClosePopout(true, value: date.Add(PopoutValue.TimeOfDay))'>@date.ToString("dd", DisplayProvider)</button>
+                                        <button type="button" class='@(PopoutValue.Date == date.Date ? "date-item is-active" : "date-item")' @onclick='() => ClosePopout(true, value: date.Add(PopoutValue.TimeOfDay))' @onclick:stopPropagation="true">@date.ToString("dd", DisplayProvider)</button>
                                     }
                                     else
                                     {
-                                        <button type="button" class='@(PopoutValue.Date == date.Date ? "date-item is-active" : "date-item")' @onclick='() => UpdatePopoutValue(date.Year, date.Month, date.Day)'>@date.ToString("dd", DisplayProvider)</button>
+                                        <button type="button" class='@(PopoutValue.Date == date.Date ? "date-item is-active" : "date-item")' @onclick='() => UpdatePopoutValue(date.Year, date.Month, date.Day)' @onclick:stopPropagation="true">@date.ToString("dd", DisplayProvider)</button>
                                     }
                                 </div>
                             }
@@ -100,13 +100,13 @@
                     <div class='@(DisplayMode == PopoutDisplayMode.Months ? "datepicker-months is-active" : "datepicker-months")'>
                         @foreach (var month in GetCalendarMonths())
                         {
-                            <div class='@(PopoutValue.Month == month.Month ? "datepicker-month is-active" : "datepicker-month")' @onclick='() => OnMonthSelected(month.Month)'>@month.ToString("MMM", DisplayProvider)</div>
+                            <div class='@(PopoutValue.Month == month.Month ? "datepicker-month is-active" : "datepicker-month")' @onclick='() => OnMonthSelected(month.Month)' @onclick:stopPropagation="true">@month.ToString("MMM", DisplayProvider)</div>
                         }
                     </div>
                     <div class='@(DisplayMode == PopoutDisplayMode.Years ? "datepicker-years is-active" : "datepicker-years")'>
                         @foreach (var year in Enumerable.Range(DateTime.Today.Year - PopoutYearRange, PopoutYearRange * 2).OrderByDescending(x => x))
                         {
-                            <div class='@(PopoutValue.Year == year ? "datepicker-year is-active" : "datepicker-year")' @onclick='() => OnYearSelected(year)'>@year</div>
+                            <div class='@(PopoutValue.Year == year ? "datepicker-year is-active" : "datepicker-year")' @onclick='() => OnYearSelected(year)' @onclick:stopPropagation="true">@year</div>
                         }
                     </div>
                 </div>
@@ -138,7 +138,7 @@
                     if (Options.HasFlag(InputDateTimeOptions.ShowHours))
                     {
                         <div class="timepicker-hours">
-                            <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(StepHours))'>arrow_upward</span>
+                            <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(StepHours))' @onclick:stopPropagation="true">arrow_upward</span>
                             <div class="timepicker-input is-input">
                                 <input type="number"
                                        class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -149,7 +149,7 @@
                                        @onkeydown="args => OnKeyDown(args, DateTimePart.Hours)"
                                        @onwheel="args => OnWheel(args, DateTimePart.Hours)" />
                             </div>
-                            <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(-StepHours))'>arrow_downward</span>
+                            <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(-StepHours))' @onclick:stopPropagation="true">arrow_downward</span>
                         </div>
                         @if (Options.HasFlag(InputDateTimeOptions.ShowMinutes))
                         {
@@ -159,7 +159,7 @@
                     if (Options.HasFlag(InputDateTimeOptions.ShowMinutes))
                     {
                         <div class="timepicker-minutes">
-                            <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(StepMinutes))'>arrow_upward</span>
+                            <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(StepMinutes))' @onclick:stopPropagation="true">arrow_upward</span>
                             <div class="timepicker-input is-input">
                                 <input type="number"
                                        class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -170,7 +170,7 @@
                                        @onkeydown="args => OnKeyDown(args, DateTimePart.Minutes)"
                                        @onwheel="args => OnWheel(args, DateTimePart.Minutes)" />
                             </div>
-                            <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(-StepMinutes))'>arrow_downward</span>
+                            <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(-StepMinutes))' @onclick:stopPropagation="true">arrow_downward</span>
                         </div>
                         @if (Options.HasFlag(InputDateTimeOptions.ShowSeconds))
                         {
@@ -180,7 +180,7 @@
                     if (Options.HasFlag(InputDateTimeOptions.ShowSeconds))
                     {
                         <div class="timepicker-seconds">
-                            <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(StepSeconds))'>arrow_upward</span>
+                            <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(StepSeconds))' @onclick:stopPropagation="true">arrow_upward</span>
                             <div class="timepicker-input is-input">
                                 <input type="number"
                                        class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -191,7 +191,7 @@
                                        @onkeydown="args => OnKeyDown(args, DateTimePart.Seconds)"
                                        @onwheel="args => OnWheel(args, DateTimePart.Seconds)" />
                             </div>
-                            <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(-StepSeconds))'>arrow_downward</span>
+                            <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(-StepSeconds))' @onclick:stopPropagation="true">arrow_downward</span>
                         </div>
                     }
                 }
@@ -201,7 +201,7 @@
         <div class="datetimepicker-footer">
             @if (Options.HasFlag(InputDateTimeOptions.ShowAcceptButton) || Options.HasFlag(InputDateTimeOptions.UpdateOnPopoutChange) == false)
             {
-                <button type="button" class="button is-small is-fullwidth is-success" @onclick='() => ClosePopout(true)'>
+                <button type="button" class="button is-small is-fullwidth is-success" @onclick='() => ClosePopout(true)' @onclick:stopPropagation="true">
                     Accept
                 </button>
             }
@@ -209,26 +209,26 @@
             {
                 if (Options.HasAnyFlag(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds))
                 {
-                    <button type="button" class="button is-small is-fullwidth is-warning" @onclick='() => ClosePopout(true, value: DateTime.Now)'>
+                    <button type="button" class="button is-small is-fullwidth is-warning" @onclick='() => ClosePopout(true, value: DateTime.Now)' @onclick:stopPropagation="true">
                         Now
                     </button>
                 }
                 else
                 {
-                    <button type="button" class="button is-small is-fullwidth is-warning" @onclick='() => ClosePopout(true, value: DateTime.Today)'>
+                    <button type="button" class="button is-small is-fullwidth is-warning" @onclick='() => ClosePopout(true, value: DateTime.Today)' @onclick:stopPropagation="true">
                         Today
                     </button>
                 }
             }
             @if (Options.HasFlag(InputDateTimeOptions.ShowResetButton))
             {
-                <button type="button" class="button is-small is-fullwidth is-danger" @onclick='() => ClosePopout(reset: true)'>
+                <button type="button" class="button is-small is-fullwidth is-danger" @onclick='() => ClosePopout(reset: true)' @onclick:stopPropagation="true">
                     Reset
                 </button>
             }
             @if (Options.HasFlag(InputDateTimeOptions.ShowCancelButton))
             {
-                <button type="button" class="button is-small is-fullwidth" @onclick='() => ClosePopout()'>
+                <button type="button" class="button is-small is-fullwidth" @onclick='() => ClosePopout()' @onclick:stopPropagation="true">
                     Cancel
                 </button>
             }

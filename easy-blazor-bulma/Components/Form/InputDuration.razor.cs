@@ -111,6 +111,15 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 		InputDurationOptions.ValidateTextInput;
 
 	/// <summary>
+	/// Specifies whether the up and down arrow keys should be used to update time picker input values.
+	/// </summary>
+	/// <remarks>
+	/// Set to <see langword="false"/> when embedding the input inside a container, such as a table or grid, that handles arrow-key focus navigation.
+	/// </remarks>
+	[Parameter]
+	public bool UseArrowKeyNavigation { get; set; } = true;
+
+	/// <summary>
 	/// Gets or sets the associated <see cref="ElementReference"/>.
 	/// <para>
 	/// May be <see langword="null"/> if accessed before the component is rendered.
@@ -125,7 +134,9 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 	[Inject]
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
-	private readonly string[] Filter = ["class", "datetimepicker-class", "icon-class"];
+	private static readonly string[] Filter = ["class", "datetimepicker-class", "icon-class"];
+	private static readonly string[] EventFilter = ["onchange", "onclick", "onfocus", "onfocusin", "onfocusout", "onkeydown"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
 
 	private TimeSpan? InitialValue;
 	private TimeSpan PopoutValue;
@@ -133,7 +144,10 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 	private TimeSpanPart? IsPopoutRefreshing;
 
 	private ElementReference? TimePickerElement;
+	private bool? RegisteredUseArrowKeyNavigation;
 	private readonly string[] DefaultKeys = ["ArrowDown", "ArrowUp"];
+
+	private string[] PreventDefaultKeys => UseArrowKeyNavigation ? DefaultKeys : [];
 
 	/// <summary>
 	/// Indicates whether the main input is currently focused. Used to determine whether to apply formatting to the value.
@@ -323,10 +337,20 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 	{
 		await base.OnAfterRenderAsync(firstRender);
 
-		if (firstRender && TimePickerElement != null && TimePickerElement.Value.Id != null)
+		if (TimePickerElement != null && TimePickerElement.Value.Id != null)
 		{
-			await JsRuntime.RegisterKeyDownPreventDefault(TimePickerElement.Value, DefaultKeys, targetSelector: "input[type='number']");
-			await JsRuntime.RegisterWheelPreventDefault(TimePickerElement.Value, "input[type='number']");
+			if (firstRender)
+				await JsRuntime.RegisterWheelPreventDefault(TimePickerElement.Value, "input[type='number']");
+
+			if (RegisteredUseArrowKeyNavigation != UseArrowKeyNavigation)
+			{
+				if (UseArrowKeyNavigation)
+					await JsRuntime.RegisterKeyDownPreventDefault(TimePickerElement.Value, PreventDefaultKeys, targetSelector: "input[type='number']");
+				else if (RegisteredUseArrowKeyNavigation == true)
+					await JsRuntime.UnregisterKeyDownPreventDefault(TimePickerElement.Value);
+
+				RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
+			}
 		}
 	}
 
@@ -714,7 +738,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private void OnKeyDown(KeyboardEventArgs args, TimeSpanPart part)
 	{
-		if (DefaultKeys.Contains(args.Key) == false)
+		if (UseArrowKeyNavigation == false || DefaultKeys.Contains(args.Key) == false)
 			return;
 
 		var adjustment = part switch

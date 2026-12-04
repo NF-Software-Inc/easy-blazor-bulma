@@ -3,8 +3,8 @@
 @inherits EasyInputBase<TValue>
 @typeparam TValue
 
-<div class="datetimepicker-parent">
-    <input type="text" class="@MainCssClass" value='@CurrentValueAsString' onfocusin="this.select();" @ref=Element @onchange='OnChange' @onclick='OpenPopout' @onfocus='OnMainInputFocus' @onfocusout='OnMainInputFocusOut' @onkeydown='CheckKeyPress' @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)' />
+<div class="datetimepicker-parent" @attributes='AdditionalAttributes.GetFilteredAttributes(EventFilter, true)'>
+    <input type="text" class="@MainCssClass" value='@CurrentValueAsString' onfocusin="this.select();" @ref=Element @onchange='OnChange' @onclick='OpenPopout' @onfocus='OnMainInputFocus' @onfocusout='OnMainInputFocusOut' @onkeydown='CheckKeyPress' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
 
     @if (string.IsNullOrWhiteSpace(Icon) == false)
     {
@@ -21,7 +21,7 @@
     <div class='@TimePickerCssClass'>
         @if (Options.HasFlag(InputDurationOptions.ClickPopout))
         {
-            <div class="datetimepicker-background" @onclick='() => ClosePopout()'></div>
+            <div class="datetimepicker-background" @onclick='() => ClosePopout()' @onclick:stopPropagation="true"></div>
         }
 
         <div class="columns has-background-primary has-text-white m-0 px-0 py-1">
@@ -52,7 +52,7 @@
                 @if (Options.HasFlag(InputDurationOptions.ShowDays))
                 {
                     <div class="timepicker-days">
-                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromDays(StepDays))'>arrow_upward</span>
+                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromDays(StepDays))' @onclick:stopPropagation="true">arrow_upward</span>
                         <div class="timepicker-input is-input">
                             <input type="number"
                                    class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -63,7 +63,7 @@
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Days)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Days)" />
                         </div>
-                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromDays(-StepDays))'>arrow_downward</span>
+                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromDays(-StepDays))' @onclick:stopPropagation="true">arrow_downward</span>
                     </div>
                     @if (Options.HasFlag(InputDurationOptions.ShowHours))
                     {
@@ -73,7 +73,7 @@
                 @if (Options.HasFlag(InputDurationOptions.ShowHours))
                 {
                     <div class="timepicker-hours">
-                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(StepHours))'>arrow_upward</span>
+                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(StepHours))' @onclick:stopPropagation="true">arrow_upward</span>
                         <div class="timepicker-input is-input">
                             <input type="number"
                                    class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -84,7 +84,7 @@
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Hours)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Hours)" />
                         </div>
-                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(-StepHours))'>arrow_downward</span>
+                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromHours(-StepHours))' @onclick:stopPropagation="true">arrow_downward</span>
                     </div>
                     @if (Options.HasFlag(InputDurationOptions.ShowMinutes))
                     {
@@ -94,7 +94,7 @@
                 @if (Options.HasFlag(InputDurationOptions.ShowMinutes))
                 {
                     <div class="timepicker-minutes">
-                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(StepMinutes))'>arrow_upward</span>
+                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(StepMinutes))' @onclick:stopPropagation="true">arrow_upward</span>
                         <div class="timepicker-input is-input">
                             <input type="number"
                                    class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -105,7 +105,7 @@
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Minutes)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Minutes)" />
                         </div>
-                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(-StepMinutes))'>arrow_downward</span>
+                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMinutes(-StepMinutes))' @onclick:stopPropagation="true">arrow_downward</span>
                     </div>
                     @if (Options.HasFlag(InputDurationOptions.ShowSeconds))
                     {
@@ -115,7 +115,7 @@
                 @if (Options.HasFlag(InputDurationOptions.ShowSeconds))
                 {
                     <div class="timepicker-seconds">
-                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(StepSeconds))'>arrow_upward</span>
+                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(StepSeconds))' @onclick:stopPropagation="true">arrow_upward</span>
                         <div class="timepicker-input is-input">
                             <input type="number"
                                    class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -126,7 +126,7 @@
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Seconds)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Seconds)" />
                         </div>
-                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(-StepSeconds))'>arrow_downward</span>
+                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromSeconds(-StepSeconds))' @onclick:stopPropagation="true">arrow_downward</span>
                     </div>
                     @if (Options.HasFlag(InputDurationOptions.ShowMilliseconds))
                     {
@@ -136,7 +136,7 @@
                 @if (Options.HasFlag(InputDurationOptions.ShowMilliseconds))
                 {
                     <div class="timepicker-seconds timepicker-milliseconds">
-                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMilliseconds(StepMilliseconds))'>arrow_upward</span>
+                        <span class="timepicker-next material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMilliseconds(StepMilliseconds))' @onclick:stopPropagation="true">arrow_upward</span>
                         <div class="timepicker-input is-input">
                             <input type="number"
                                    class="input is-size-3 is-spinnerless has-text-primary has-text-centered my-2"
@@ -147,7 +147,7 @@
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Milliseconds)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Milliseconds)" />
                         </div>
-                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMilliseconds(-StepMilliseconds))'>arrow_downward</span>
+                        <span class="timepicker-previous material-icons" @onclick='() => UpdatePopoutValue(TimeSpan.FromMilliseconds(-StepMilliseconds))' @onclick:stopPropagation="true">arrow_downward</span>
                     </div>
                 }
             </div>
@@ -156,19 +156,19 @@
         <div class="datetimepicker-footer">
             @if (Options.HasFlag(InputDurationOptions.ShowAcceptButton) || Options.HasFlag(InputDurationOptions.UpdateOnPopoutChange) == false)
             {
-                <button type="button" class="button is-small is-fullwidth is-success" @onclick='() => ClosePopout(true)'>
+                <button type="button" class="button is-small is-fullwidth is-success" @onclick='() => ClosePopout(true)' @onclick:stopPropagation="true">
                     Accept
                 </button>
             }
             @if (Options.HasFlag(InputDurationOptions.ShowResetButton))
             {
-                <button type="button" class="button is-small is-fullwidth is-danger" @onclick='() => ClosePopout(reset: true)'>
+                <button type="button" class="button is-small is-fullwidth is-danger" @onclick='() => ClosePopout(reset: true)' @onclick:stopPropagation="true">
                     Reset
                 </button>
             }
             @if (Options.HasFlag(InputDurationOptions.ShowCancelButton))
             {
-                <button type="button" class="button is-small is-fullwidth" @onclick='() => ClosePopout()'>
+                <button type="button" class="button is-small is-fullwidth" @onclick='() => ClosePopout()' @onclick:stopPropagation="true">
                     Cancel
                 </button>
             }
