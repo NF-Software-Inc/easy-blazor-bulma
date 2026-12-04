@@ -45,7 +45,7 @@ public partial class InputSwitch<[DynamicallyAccessedMembers(DynamicallyAccessed
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = new string[] { "class", "id", "data-tooltip", "div-class", "label-class", "tooltip-class" };
+	private static readonly string[] Filter = ["class", "id", "data-tooltip", "div-class", "label-class", "tooltip-class"];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 

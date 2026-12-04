@@ -70,7 +70,9 @@ public partial class InputNumberFormatted<[DynamicallyAccessedMembers(Dynamicall
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = ["class", "icon-class"];
+	private static readonly string[] Filter = ["class", "icon-class"];
+	private static readonly string[] EventFilter = ["onfocusin", "onfocusout", "onchange"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private bool IsFocused;

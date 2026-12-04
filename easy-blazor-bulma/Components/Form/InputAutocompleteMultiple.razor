@@ -4,8 +4,8 @@
 @inherits InputBase<List<TValue>>
 
 <div class='@DropDownCssClass'>
-	<div class='@DropDownTriggerCssClass'>
-		<input type="search" class='@MainCssClass' placeholder="Search..." autocomplete="off" value="@InputValue" @ref=Element @oninput='OnInput' @onclick='OnClick' @onfocus='OnFocus' @onblur='OnBlur' @onkeydown='OnKeyDown' @onkeyup='OnKeyUp' @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)' />
+	<div class='@DropDownTriggerCssClass' @attributes='AdditionalAttributes.GetFilteredAttributes(EventFilter, true)'>
+		<input type="search" class='@MainCssClass' placeholder="Search..." autocomplete="off" value="@InputValue" @ref=Element @oninput='OnInput' @onclick='OnClick' @onfocus='OnFocus' @onblur='OnBlur' @onkeydown='OnKeyDown' @onkeyup='OnKeyUp' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
 
 		@if (string.IsNullOrWhiteSpace(Icon) == false)
 		{

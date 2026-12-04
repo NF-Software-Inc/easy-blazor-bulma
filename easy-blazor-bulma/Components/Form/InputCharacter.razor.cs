@@ -73,7 +73,7 @@ public partial class InputCharacter<[DynamicallyAccessedMembers(DynamicallyAcces
 	[Inject]
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
-	private readonly string[] Filter = ["class", "columns-class", "column-class", "button-class"];
+	private static readonly string[] Filter = ["class", "columns-class", "column-class", "button-class"];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private bool IsNullable;

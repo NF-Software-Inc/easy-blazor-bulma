@@ -2,8 +2,8 @@
 @inherits InputBase<List<string>>
 
 <div class="field has-addons mb-0">
-	<div class="control is-expanded">
-		<input type="text" class='@MainCssClass' value="@InputValue" @ref=Element @oninput='OnInput' @onkeyup='OnKeyUp' @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)' />
+	<div class="control is-expanded" @attributes='AdditionalAttributes.GetFilteredAttributes(EventFilter, true)'>
+		<input type="text" class='@MainCssClass' value="@InputValue" @ref=Element @oninput='OnInput' @onkeyup='OnKeyUp' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
 	</div>
 	<div class="control">
 		<button type="button" class='@ButtonCssClass' disabled='@(AdditionalAttributes.IsDisabled() || string.IsNullOrWhiteSpace(InputValue))' @onclick='OnAddClicked'>Add</button>

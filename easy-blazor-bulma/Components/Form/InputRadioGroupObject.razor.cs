@@ -56,7 +56,7 @@ public partial class InputRadioGroupObject<[DynamicallyAccessedMembers(Dynamical
 	[Parameter]
 	public Func<TValue?, TValue?, bool> AreEqual { get; set; } = EqualityComparer<TValue>.Default.Equals;
 
-	private readonly string[] Filter = ["class", "item-class"];
+	private static readonly string[] Filter = ["class", "item-class"];
 
 	private readonly string PropertyName = Guid.NewGuid().ToHtmlId().ToString("N");
 	private List<RadioItem> RadioItems = [];

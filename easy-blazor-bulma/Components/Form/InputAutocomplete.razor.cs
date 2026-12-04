@@ -137,7 +137,9 @@ public partial class InputAutocomplete<[DynamicallyAccessedMembers(DynamicallyAc
 	[Inject]
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
-	private readonly string[] Filter = ["class", "dropdown-class", "dropdown-trigger-class", "dropdown-menu-class", "dropdown-item-class", "tag-class"];
+	private static readonly string[] Filter = ["class", "dropdown-class", "dropdown-trigger-class", "dropdown-menu-class", "dropdown-item-class", "tag-class"];
+	private static readonly string[] EventFilter = ["oninput", "onclick", "onfocus", "onblur", "onkeydown", "onkeyup"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
 
 	private static readonly Type UnderlyingItemType = Nullable.GetUnderlyingType(typeof(TItem)) ?? typeof(TItem);
 	private static readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
@@ -270,8 +272,9 @@ public partial class InputAutocomplete<[DynamicallyAccessedMembers(DynamicallyAc
 
 		if (Element != null && Element.Value.Id != null && RegisteredUseArrowKeyNavigation != UseArrowKeyNavigation)
 		{
-			RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
 			await JsRuntime.RegisterKeyDownPreventDefault(Element.Value, PreventDefaultKeys);
+
+			RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
 		}
 	}
 
