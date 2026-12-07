@@ -120,6 +120,15 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 	public bool UseArrowKeyNavigation { get; set; } = true;
 
 	/// <summary>
+	/// An optional function used to compute the popout's value when initialized or synced from the bound value.
+	/// </summary>
+	/// <remarks>
+	/// Useful for scenarios such as rounding to the nearest 15-minute interval or setting a default time when the bound value is <see langword="null"/>.
+	/// </remarks>
+	[Parameter]
+	public Func<DateTime, DateTime>? PopoutInitializer { get; set; }
+
+	/// <summary>
 	/// Gets or sets the associated <see cref="ElementReference"/>.
 	/// <para>
 	/// May be <see langword="null"/> if accessed before the component is rendered.
@@ -285,7 +294,7 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 		// Set starting values
 		InitialValue = IsNullable && CurrentValue == null ? null : ValueAsDateTime;
-		PopoutValue = ValueAsDateTime;
+		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	/// <inheritdoc />
@@ -308,6 +317,17 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 				RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
 			}
 		}
+	}
+
+	/// <inheritdoc />
+	public async override Task SetParametersAsync(ParameterView parameters)
+	{
+		var changed = parameters.TryGetValue<TValue>(nameof(Value), out var updated) && EqualityComparer<TValue>.Default.Equals(updated, Value) == false;
+
+		await base.SetParametersAsync(parameters);
+
+		if (changed)
+			PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	/// <inheritdoc />
@@ -515,6 +535,9 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			CurrentValueAsString = null;
 		else if (save || reset)
 			CurrentValueAsString = FormatDateTime(PopoutValue);
+
+		if ((value != null || reset) && PopoutInitializer != null)
+			PopoutValue = PopoutInitializer.Invoke(PopoutValue);
 	}
 
 	private void ResetButtonHandler()
@@ -523,12 +546,14 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			CurrentValueAsString = null;
 		else
 			CurrentValueAsString = FormatDateTime(InitialValue!.Value);
+
+		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	private void OnChange(ChangeEventArgs args)
 	{
 		CurrentValueAsString = args.Value?.ToString();
-		PopoutValue = ValueAsDateTime;
+		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	private void OnYearSelected(int year)

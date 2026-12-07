@@ -6,6 +6,7 @@
 <div class="columns p-3">
 	<div class="column is-4">
 		<Message Title="Information" Color="BulmaColors.Cyan">
+			<p class="block">Use <strong>PopoutInitializer</strong> to customize the popout's starting value when initialized, reset, or synced from typed input and external updates—such as rounding an unaligned time like <strong>15:34</strong> to <strong>15:30</strong> for 15-minute stepping.</p>
 			<p class="block">There are several additional attributes that can apply customization to the component:</p>
 			<div class="content">
 				<ul class="content">
@@ -35,6 +36,28 @@
 					<InputDateTime @bind-Value=InputModel.FullDateTest Options="DateBelowOptions" />
 				</div>
 			</div>
+			<div class="field">
+				<Label For="() => InputModel.PopoutInitializerTest" TooltipMode="TooltipDisplayMode" />
+				<div class="control has-icons-left has-icons-right">
+					<InputDateTime @bind-Value=InputModel.PopoutInitializerTest Options="PopoutInitializerOptions" StepMinutes="15" PopoutInitializer="RoundTo15Minutes" />
+				</div>
+			</div>
+			<div class="field">
+				<div class="control">
+					<button type="button" class="button is-info" @onclick="ApplyExternalUpdate">Simulate External Update</button>
+				</div>
+			</div>
 		</EditForm>
+
+		<Message class="mt-3" Title="Current Values" Color="BulmaColors.Green">
+			<div class="content">
+				<ul>
+					<li>Date Time Test: @InputModel.DateTimeTest.ToString("g")</li>
+					<li>Date Only Test: @(InputModel.DateOnlyTest?.ToString("g") ?? "Null")</li>
+					<li>Full Date Test: @(InputModel.FullDateTest?.ToString("g") ?? "Null")</li>
+					<li>Popout Initializer Test: @InputModel.PopoutInitializerTest.ToString("g")</li>
+				</ul>
+			</div>
+		</Message>
 	</div>
 </div>
