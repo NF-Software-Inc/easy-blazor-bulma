@@ -140,9 +140,11 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private DateTime? InitialValue;
 	private DateTime PopoutValue;
+
 	private bool IsPopoutDisplayed;
 	private DateTimePart? IsPopoutRefreshing;
 	private PopoutDisplayMode DisplayMode = PopoutDisplayMode.Calendar;
+	private const string PopoutFormId = "easy-blazor-bulma-inputdatetime-popout-form";
 
 	private ElementReference? TimePickerElement;
 	private bool? RegisteredUseArrowKeyNavigation;

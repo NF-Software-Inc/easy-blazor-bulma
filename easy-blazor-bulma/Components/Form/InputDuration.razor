@@ -59,6 +59,7 @@
                                    style="height: auto"
                                    value="@(IsPopoutRefreshing == TimeSpanPart.Days ? GetPopoutPart(TimeSpanPart.Days) + 1 : GetPopoutPart(TimeSpanPart.Days))"
                                    step="@StepDays"
+                                   form="@PopoutFormId"
                                    @onchange="args => UpdatePopoutValue(args, TimeSpanPart.Days)"
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Days)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Days)" />
@@ -80,6 +81,7 @@
                                    style="height: auto"
                                    value="@(IsPopoutRefreshing == TimeSpanPart.Hours ? GetPopoutPart(TimeSpanPart.Hours) + 1 : GetPopoutPart(TimeSpanPart.Hours))"
                                    step="@StepHours"
+                                   form="@PopoutFormId"
                                    @onchange="args => UpdatePopoutValue(args, TimeSpanPart.Hours)"
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Hours)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Hours)" />
@@ -101,6 +103,7 @@
                                    style="height: auto"
                                    value="@(IsPopoutRefreshing == TimeSpanPart.Minutes ? GetPopoutPart(TimeSpanPart.Minutes) + 1 : GetPopoutPart(TimeSpanPart.Minutes))"
                                    step="@StepMinutes"
+                                   form="@PopoutFormId"
                                    @onchange="args => UpdatePopoutValue(args, TimeSpanPart.Minutes)"
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Minutes)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Minutes)" />
@@ -122,6 +125,7 @@
                                    style="height: auto"
                                    value="@(IsPopoutRefreshing == TimeSpanPart.Seconds ? GetPopoutPart(TimeSpanPart.Seconds) + 1 : GetPopoutPart(TimeSpanPart.Seconds))"
                                    step="@StepSeconds"
+                                   form="@PopoutFormId"
                                    @onchange="args => UpdatePopoutValue(args, TimeSpanPart.Seconds)"
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Seconds)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Seconds)" />
@@ -143,6 +147,7 @@
                                    style="height: auto"
                                    value="@(IsPopoutRefreshing == TimeSpanPart.Milliseconds ? GetPopoutPart(TimeSpanPart.Milliseconds) + 1 : GetPopoutPart(TimeSpanPart.Milliseconds))"
                                    step="@StepMilliseconds"
+                                   form="@PopoutFormId"
                                    @onchange="args => UpdatePopoutValue(args, TimeSpanPart.Milliseconds)"
                                    @onkeydown="args => OnKeyDown(args, TimeSpanPart.Milliseconds)"
                                    @onwheel="args => OnWheel(args, TimeSpanPart.Milliseconds)" />

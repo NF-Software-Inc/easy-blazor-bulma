@@ -145,6 +145,7 @@
                                        style="height: auto"
                                        value="@(IsPopoutRefreshing == DateTimePart.Hours ? PopoutValue.Hour + 1 : PopoutValue.Hour)"
                                        step="@StepHours"
+                                       form="@PopoutFormId"
                                        @onchange="args => UpdatePopoutValue(args, DateTimePart.Hours)"
                                        @onkeydown="args => OnKeyDown(args, DateTimePart.Hours)"
                                        @onwheel="args => OnWheel(args, DateTimePart.Hours)" />
@@ -166,6 +167,7 @@
                                        style="height: auto"
                                        value="@(IsPopoutRefreshing == DateTimePart.Minutes ? PopoutValue.Minute + 1 : PopoutValue.Minute)"
                                        step="@StepMinutes"
+                                       form="@PopoutFormId"
                                        @onchange="args => UpdatePopoutValue(args, DateTimePart.Minutes)"
                                        @onkeydown="args => OnKeyDown(args, DateTimePart.Minutes)"
                                        @onwheel="args => OnWheel(args, DateTimePart.Minutes)" />
@@ -187,6 +189,7 @@
                                        style="height: auto"
                                        value="@(IsPopoutRefreshing == DateTimePart.Seconds ? PopoutValue.Second + 1 : PopoutValue.Second)"
                                        step="@StepSeconds"
+                                       form="@PopoutFormId"
                                        @onchange="args => UpdatePopoutValue(args, DateTimePart.Seconds)"
                                        @onkeydown="args => OnKeyDown(args, DateTimePart.Seconds)"
                                        @onwheel="args => OnWheel(args, DateTimePart.Seconds)" />

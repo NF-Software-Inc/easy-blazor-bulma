@@ -140,8 +140,10 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private TimeSpan? InitialValue;
 	private TimeSpan PopoutValue;
+
 	private bool IsPopoutDisplayed;
 	private TimeSpanPart? IsPopoutRefreshing;
+	private const string PopoutFormId = "easy-blazor-bulma-inputduration-popout-form";
 
 	private ElementReference? TimePickerElement;
 	private bool? RegisteredUseArrowKeyNavigation;

@@ -9,6 +9,7 @@
 			<p class="block">Formatting can be applied with the <strong>DisplayFormat</strong> parameter or the <strong>Formatter</strong> function.</p>
 			<p class="block">The largest displayed column carries the total duration and its sign. Entering a value into it replaces the current value, so entering a negative there flips the entire duration.</p>
 			<p class="block">Entering a value into any other column replaces that column when it falls within its natural range, otherwise the value is added to the current duration. Try entering 90 minutes, or -2 hours.</p>
+			<p class="block">The initial values intentionally do not align with the configured step intervals so submitting the form verifies that the popout inputs do not trigger browser step validation errors.</p>
 			<p class="block">There are several additional attributes that can apply customization to the component:</p>
 			<div class="content">
 				<ul class="content">
@@ -19,7 +20,9 @@
 		</Message>
 	</div>
 	<div class="column is-8">
-		<EditForm Model="InputModel">
+		<EditForm Model="InputModel" OnValidSubmit="OnValidSubmit">
+			<DataAnnotationsValidator />
+
 			<div class="field">
 				<Label For="() => InputModel.TimeSpanTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
@@ -50,6 +53,27 @@
 					<InputDuration @bind-Value=InputModel.FormattedTest Options="SignedOptions" Formatter="FormatDuration" />
 				</div>
 			</div>
+			<div class="field">
+				<div class="control">
+					<SubmitButton DisplayText="Submit" />
+				</div>
+			</div>
 		</EditForm>
+
+		<Message class="mt-3" Title="Current Values" Color="BulmaColors.Green">
+			<div class="content">
+				<ul>
+					<li>Time Span Test: @InputModel.TimeSpanTest</li>
+					<li>Time Only Test: @(InputModel.TimeOnlyTest?.ToString("HH:mm:ss.fff") ?? "Null")</li>
+					<li>Signed Test: @(InputModel.SignedTest?.ToString() ?? "Null")</li>
+					<li>Rollup Test: @InputModel.RollupTest</li>
+					<li>Formatted Test: @(InputModel.FormattedTest?.ToString() ?? "Null")</li>
+				</ul>
+				@if (string.IsNullOrWhiteSpace(SubmitMessage) == false)
+				{
+					<p class="block">@SubmitMessage</p>
+				}
+			</div>
+		</Message>
 	</div>
 </div>
