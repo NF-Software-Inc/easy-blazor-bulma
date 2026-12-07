@@ -138,8 +138,8 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 	public ElementReference? Element { get; private set; }
 
 	private static readonly string[] Filter = ["class", "datetimepicker-class", "icon-class"];
-	private static readonly string[] EventFilter = ["onchange", "onclick", "onfocus", "onfocusin", "onfocusout", "onkeydown"];
-	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
+	private static readonly string[] EventFilter = ["onclick", "onfocusin", "onfocusout", "onkeydown"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter, "onchange", "onfocus"];
 
 	[Inject]
 	private IServiceProvider ServiceProvider { get; init; } = default!;
@@ -508,10 +508,12 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			ResetStatus();
 	}
 
-	private void OnMainInputFocus()
+	private async Task OnMainInputFocus(FocusEventArgs args)
 	{
 		IsFocused = true;
 		OpenPopout();
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}
 
 	private void OnMainInputFocusOut() => IsFocused = false;

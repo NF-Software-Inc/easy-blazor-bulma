@@ -9,7 +9,7 @@
     {
         <div class="@MainCssClass">
             <input type="checkbox" class="@SwitchCssClass" checked='@IsFlagChecked(value)' @onclick="() => OnValueChanged(value)" id='@GetEnumSwitchId(value)' @attributes='AdditionalAttributes.ConvertReadonlyToDisabled().GetFilteredAttributes(CombinedFilter)' />
-            <label class="@LabelCssClass" for='@GetEnumSwitchId(value)'>@(value.GetValueAttribute<TEnum, DisplayAttribute>()?.GetName() ?? value!.ToString())</label>
+            <label class="@LabelCssClass" for='@GetEnumSwitchId(value)' @onclick:stopPropagation="true">@(value.GetValueAttribute<TEnum, DisplayAttribute>()?.GetName() ?? value!.ToString())</label>
         </div>
     }
 </div>

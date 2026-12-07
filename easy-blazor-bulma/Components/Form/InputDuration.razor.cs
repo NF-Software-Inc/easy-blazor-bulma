@@ -144,8 +144,8 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
 	private static readonly string[] Filter = ["class", "datetimepicker-class", "icon-class"];
-	private static readonly string[] EventFilter = ["onchange", "onclick", "onfocus", "onfocusin", "onfocusout", "onkeydown"];
-	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
+	private static readonly string[] EventFilter = ["onclick", "onfocusin", "onfocusout", "onkeydown"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter, "onchange", "onfocus"];
 
 	private TimeSpan? InitialValue;
 	private TimeSpan PopoutValue;
@@ -713,16 +713,18 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 	}
 
 	/// <summary>
-	/// Handles the focus event for the main input. Sets the <see cref="IsFocused"/> property to true and opens the popout if applicable.
+	/// Sets the <see cref="IsFocused"/> property to true and opens the popout if applicable.
 	/// </summary>
-	private void OnMainInputFocus()
+	private async Task OnMainInputFocus(FocusEventArgs args)
 	{
 		IsFocused = true;
 		OpenPopout();
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}
 
 	/// <summary>
-	/// Handles the blur event for the main input. Sets the <see cref="IsFocused"/> property to false.
+	/// Sets the <see cref="IsFocused"/> property to false.
 	/// </summary>
 	private void OnMainInputFocusOut() => IsFocused = false;
 

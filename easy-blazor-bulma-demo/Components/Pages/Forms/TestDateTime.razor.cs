@@ -7,6 +7,8 @@ namespace easy_blazor_bulma_demo.Components.Pages.Forms;
 public partial class TestDateTime : ComponentBase
 {
 	private readonly PageModel InputModel = new();
+	private int FocusCount;
+	private string? LastEvent;
 
 	private readonly InputDateTimeOptions DateOnlyOptions = InputDateTimeOptions.HoverPopout |
 		InputDateTimeOptions.ShowResetButton |
@@ -52,6 +54,17 @@ public partial class TestDateTime : ComponentBase
 		var roundedTicks = (long)Math.Round(value.TimeOfDay.Ticks / (double)interval, MidpointRounding.AwayFromZero) * interval;
 
 		return value.Date.AddTicks(roundedTicks);
+	}
+
+	private void OnDateTimeFocus(Microsoft.AspNetCore.Components.Web.FocusEventArgs args)
+	{
+		FocusCount++;
+		LastEvent = $"Date Time Test focused ({FocusCount})";
+	}
+
+	private void OnDateTimeChanged()
+	{
+		LastEvent = $"Date Time Test changed to {InputModel.DateTimeTest:g}";
 	}
 
 	private void ApplyExternalUpdate()

@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using System.Globalization;
 
 namespace easy_blazor_bulma;
 
@@ -105,4 +107,33 @@ public static class AttributeHelper
 	/// </summary>
 	/// <param name="attributes">The collection containing HTML attribute data.</param>
 	public static bool IsDisabled(this IReadOnlyDictionary<string, object>? attributes) => attributes != null && attributes.Any(x => x.Key == "readonly" || (x.Key == "disabled" && (string.Equals(x.Value.ToString(), "disabled", StringComparison.OrdinalIgnoreCase) || string.Equals(x.Value.ToString(), "true", StringComparison.OrdinalIgnoreCase))));
+
+	/// <summary>
+	/// Invokes an <see cref="EventCallback{TValue}"/> or <see cref="EventCallback"/> stored in the attribute dictionary.
+	/// </summary>
+	/// <typeparam name="TEventArgs">The event argument type.</typeparam>
+	/// <param name="attributes">The collection containing HTML attribute data.</param>
+	/// <param name="name">The event attribute name (e.g. <c>"onchange"</c>).</param>
+	/// <param name="args">The event arguments to pass to the callback.</param>
+	/// <remarks>
+	/// Useful for enabling <see cref="InputBase{T}"/> implementations to invoke event callbacks used within themselves.
+	/// For example, <see cref="InputDateTime{TValue}"/> binds to onfocus, so normally a user supplied onfocus callback would not be invoked.
+	/// </remarks>
+	public static Task InvokeEventCallbackAsync<TEventArgs>(this IReadOnlyDictionary<string, object>? attributes, string name, TEventArgs args)
+	{
+		if (attributes == null)
+			return Task.CompletedTask;
+
+		foreach (var pair in attributes.Where(x => x.Key == name))
+		{
+			if (pair.Value is EventCallback<TEventArgs> typed)
+				return typed.InvokeAsync(args);
+			else if (pair.Value is EventCallback callback)
+				return callback.InvokeAsync(args);
+			else
+				break;
+		}
+
+		return Task.CompletedTask;
+	}
 }

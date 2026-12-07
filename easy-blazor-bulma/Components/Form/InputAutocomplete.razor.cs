@@ -138,8 +138,8 @@ public partial class InputAutocomplete<[DynamicallyAccessedMembers(DynamicallyAc
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
 	private static readonly string[] Filter = ["class", "dropdown-class", "dropdown-trigger-class", "dropdown-menu-class", "dropdown-item-class", "tag-class"];
-	private static readonly string[] EventFilter = ["oninput", "onclick", "onfocus", "onblur", "onkeydown", "onkeyup"];
-	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
+	private static readonly string[] EventFilter = ["oninput", "onclick", "onkeydown", "onkeyup"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter, "onfocus", "onblur"];
 
 	private static readonly Type UnderlyingItemType = Nullable.GetUnderlyingType(typeof(TItem)) ?? typeof(TItem);
 	private static readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
@@ -455,13 +455,15 @@ public partial class InputAutocomplete<[DynamicallyAccessedMembers(DynamicallyAc
 		CachedItem = default;
 	}
 
-	private void OnFocus(FocusEventArgs args)
+	private async Task OnFocus(FocusEventArgs args)
 	{
 		if (Options.HasFlag(InputAutocompleteOptions.ClickPopout) && Items.Any())
 			IsPopoutDisplayed = true;
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}
 
-	private void OnBlur(FocusEventArgs args)
+	private async Task OnBlur(FocusEventArgs args)
 	{
 		if (OnBlurPreventDefault)
 			return;
@@ -470,6 +472,8 @@ public partial class InputAutocomplete<[DynamicallyAccessedMembers(DynamicallyAc
 			OnItemSelected(default, true, true);
 
 		IsPopoutDisplayed = false;
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onblur", args);
 	}
 
 	private void OnClick(MouseEventArgs args)

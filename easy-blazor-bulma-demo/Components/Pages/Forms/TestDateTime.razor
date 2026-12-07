@@ -21,7 +21,7 @@
 			<div class="field">
 				<Label For="() => InputModel.DateTimeTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
-					<InputDateTime @bind-Value=InputModel.DateTimeTest StartOfWeek="DayOfWeek.Monday" />
+					<InputDateTime @bind-Value=InputModel.DateTimeTest @bind-Value:after="OnDateTimeChanged" @onfocus="OnDateTimeFocus" StartOfWeek="DayOfWeek.Monday" />
 				</div>
 			</div>
 			<div class="field">
@@ -53,9 +53,10 @@
 			<div class="content">
 				<ul>
 					<li>Date Time Test: @InputModel.DateTimeTest.ToString("g")</li>
-					<li>Date Only Test: @(InputModel.DateOnlyTest?.ToString("g") ?? "Null")</li>
+					<li>Date Only Test: @(InputModel.DateOnlyTest?.ToString("d") ?? "Null")</li>
 					<li>Full Date Test: @(InputModel.FullDateTest?.ToString("g") ?? "Null")</li>
 					<li>Popout Initializer Test: @InputModel.PopoutInitializerTest.ToString("g")</li>
+					<li>Last Event: @(LastEvent ?? "None")</li>
 				</ul>
 			</div>
 		</Message>
