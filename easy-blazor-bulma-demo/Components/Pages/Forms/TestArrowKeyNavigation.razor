@@ -1,0 +1,114 @@
+@page "/arrowKeyNavigation"
+@inherits ComponentBase
+
+<TitleBlock Title="Arrow Key Navigation Test" />
+
+<div class="columns p-3">
+    <div class="column is-4">
+        <Message Title="Information" Color="BulmaColors.Cyan">
+            <p class="block">Each input on this page sets <strong>UseArrowKeyNavigation="false"</strong> so built-in arrow-key handling is disabled.</p>
+            <p class="block">A custom <strong>@@onkeyup</strong> handler listens for arrow key presses and moves focus between inputs.</p>
+            <div class="content">
+                <ul>
+                    <li><strong>Vertical Stack</strong>: Cycles focus across <strong>InputDateTime</strong>, <strong>InputDuration</strong>, and <strong>InputAutocomplete</strong> using <strong>ArrowUp</strong> and <strong>ArrowDown</strong>.</li>
+                    <li><strong>Table Grid</strong>: Moves focus vertically and horizontally between cells using <strong>ArrowUp</strong>, <strong>ArrowDown</strong>, <strong>ArrowLeft</strong>, and <strong>ArrowRight</strong>.</li>
+                </ul>
+            </div>
+            <p class="block"><strong>Last Navigation:</strong> @LastAction</p>
+        </Message>
+    </div>
+    <div class="column is-8">
+        <Panel Title="Vertical Input Navigation" Color="BulmaColors.Cyan">
+            <EditForm Model="StackModel" class="p-3">
+                <div class="field">
+                    <Label For="() => StackModel.Date" ForInputId="stack-datetime" TooltipMode="TooltipDisplayMode" />
+                    <div class="control has-icons-left">
+                        <InputDateTime id="stack-datetime"
+                                       @bind-Value="StackModel.Date"
+                                       Options="DateOptions"
+                                       UseArrowKeyNavigation="false"
+                                       @onkeyup='args => OnStackKeyUp(args, 0)' />
+                    </div>
+                </div>
+                <div class="field">
+                    <Label For="() => StackModel.Duration" ForInputId="stack-duration" TooltipMode="TooltipDisplayMode" />
+                    <div class="control has-icons-left">
+                        <InputDuration id="stack-duration"
+                                       @bind-Value="StackModel.Duration"
+                                       Options="DurationOptions"
+                                       UseArrowKeyNavigation="false"
+                                       @onkeyup='args => OnStackKeyUp(args, 1)' />
+                    </div>
+                </div>
+                <div class="field">
+                    <Label For="() => StackModel.Category" ForInputId="stack-autocomplete" TooltipMode="TooltipDisplayMode" />
+                    <div class="control has-icons-left has-icons-right is-expanded">
+                        <InputAutocomplete id="stack-autocomplete"
+                                           dropdown-class="is-fullwidth"
+                                           @bind-Value="StackModel.Category"
+                                           Items="Categories"
+                                           DisplayValue="x => x"
+                                           DisplayFilter="(x, y) => string.IsNullOrWhiteSpace(y) || x.Contains(y, StringComparison.OrdinalIgnoreCase)"
+                                           Options="AutocompleteOptions"
+                                           UseArrowKeyNavigation="false"
+                                           @onkeyup='args => OnStackKeyUp(args, 2)' />
+                    </div>
+                </div>
+            </EditForm>
+        </Panel>
+
+        <Panel class="mt-4" Title="Table Cell Navigation" Color="BulmaColors.Turquoise">
+            <EditForm Model="TableRows" class="p-3">
+                <Table class="is-fullwidth is-bordered">
+                    <TableHead>
+                        <TableRow>
+                            <TableHeader DisplayText="Row" />
+                            <TableHeader DisplayText="Date Time" />
+                            <TableHeader DisplayText="Duration" />
+                            <TableHeader DisplayText="Category" />
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        @foreach (var row in TableRows)
+                        {
+                            <TableRow @key="row.Index">
+                                <TableData>@(row.Index + 1)</TableData>
+                                <TableData>
+                                    <div class="control has-icons-left">
+                                        <InputDateTime id="@GetCellId(row.Index, 0)"
+                                                       @bind-Value="row.Date"
+                                                       Options="DateOptions"
+                                                       UseArrowKeyNavigation="false"
+                                                       @onkeyup='args => OnTableKeyUp(args, row.Index, 0)' />
+                                    </div>
+                                </TableData>
+                                <TableData>
+                                    <div class="control has-icons-left">
+                                        <InputDuration id="@GetCellId(row.Index, 1)"
+                                                       @bind-Value="row.Duration"
+                                                       Options="DurationOptions"
+                                                       UseArrowKeyNavigation="false"
+                                                       @onkeyup='args => OnTableKeyUp(args, row.Index, 1)' />
+                                    </div>
+                                </TableData>
+                                <TableData>
+                                    <div class="control has-icons-left has-icons-right is-expanded">
+                                        <InputAutocomplete id="@GetCellId(row.Index, 2)"
+                                                           dropdown-class="is-fullwidth"
+                                                           @bind-Value="row.Category"
+                                                           Items="Categories"
+                                                           DisplayValue="x => x"
+                                                           DisplayFilter="(x, y) => string.IsNullOrWhiteSpace(y) || x.Contains(y, StringComparison.OrdinalIgnoreCase)"
+                                                           Options="AutocompleteOptions"
+                                                           UseArrowKeyNavigation="false"
+                                                           @onkeyup='args => OnTableKeyUp(args, row.Index, 2)' />
+                                    </div>
+                                </TableData>
+                            </TableRow>
+                        }
+                    </TableBody>
+                </Table>
+            </EditForm>
+        </Panel>
+    </div>
+</div>

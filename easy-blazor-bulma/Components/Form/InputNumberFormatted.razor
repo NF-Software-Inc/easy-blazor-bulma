@@ -2,7 +2,9 @@
 @typeparam TValue
 @inherits InputBase<TValue>
 
-<input type="text" class="@MainCssClass" value="@CurrentValueAsString" @ref=Element @onfocusin='OnFocusIn' @onfocusout='OnFocusOut' @onchange='OnChange' @attributes='AdditionalAttributes.GetFilteredAttributes(Filter)' />
+<div @attributes='AdditionalAttributes.GetFilteredAttributes(EventFilter, true)'>
+	<input type="text" class="@MainCssClass" value="@CurrentValueAsString" @ref=Element @onfocusin='OnFocusIn' @onfocusout='OnFocusOut' @onchange='OnChange' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
+</div>
 
 @if (string.IsNullOrWhiteSpace(Icon) == false)
 {

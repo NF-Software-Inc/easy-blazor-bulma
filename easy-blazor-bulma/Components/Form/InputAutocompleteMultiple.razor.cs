@@ -126,7 +126,9 @@ public partial class InputAutocompleteMultiple<[DynamicallyAccessedMembers(Dynam
 	[Inject]
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
-	private readonly string[] Filter = ["class", "dropdown-class", "dropdown-trigger-class", "dropdown-menu-class", "dropdown-item-class", "tag-class"];
+	private static readonly string[] Filter = ["class", "dropdown-class", "dropdown-trigger-class", "dropdown-menu-class", "dropdown-item-class", "tag-class"];
+	private static readonly string[] EventFilter = ["oninput", "onclick", "onkeydown", "onkeyup"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter, "onfocus", "onblur"];
 
 	private static readonly Type UnderlyingItemType = Nullable.GetUnderlyingType(typeof(TItem)) ?? typeof(TItem);
 	private static readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
@@ -264,8 +266,9 @@ public partial class InputAutocompleteMultiple<[DynamicallyAccessedMembers(Dynam
 
 		if (Element != null && Element.Value.Id != null && RegisteredUseArrowKeyNavigation != UseArrowKeyNavigation)
 		{
-			RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
 			await JsRuntime.RegisterKeyDownPreventDefault(Element.Value, PreventDefaultKeys);
+
+			RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
 		}
 	}
 
@@ -294,18 +297,22 @@ public partial class InputAutocompleteMultiple<[DynamicallyAccessedMembers(Dynam
 		return true;
 	}
 
-	private void OnFocus(FocusEventArgs args)
+	private async Task OnFocus(FocusEventArgs args)
 	{
 		if (Options.HasFlag(InputAutocompleteOptions.ClickPopout) && Items.Any())
 			IsPopoutDisplayed = true;
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}
 
-	private void OnBlur(FocusEventArgs args)
+	private async Task OnBlur(FocusEventArgs args)
 	{
 		if (OnBlurPreventDefault)
 			return;
 
 		IsPopoutDisplayed = false;
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onblur", args);
 	}
 
 	private void OnClick(MouseEventArgs args)

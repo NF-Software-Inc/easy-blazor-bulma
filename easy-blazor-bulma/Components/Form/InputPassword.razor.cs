@@ -50,7 +50,9 @@ public partial class InputPassword<[DynamicallyAccessedMembers(DynamicallyAccess
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = ["class", "icon-class", "message-class"];
+	private static readonly string[] Filter = ["class", "icon-class", "message-class"];
+	private static readonly string[] EventFilter = ["onkeypress"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private bool IsNullable;

@@ -78,7 +78,7 @@ public partial class InputSelectObject<[DynamicallyAccessedMembers(DynamicallyAc
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = ["class"];
+	private static readonly string[] Filter = ["class"];
 
 	private static readonly Type UnderlyingItemType = Nullable.GetUnderlyingType(typeof(TItem)) ?? typeof(TItem);
 	private static readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
