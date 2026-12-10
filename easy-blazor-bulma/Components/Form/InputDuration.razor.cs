@@ -712,13 +712,21 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 			ResetStatus();
 	}
 
+	private async Task OnMainInputClicked(MouseEventArgs args)
+	{
+		if (Options.HasFlag(InputDurationOptions.ClickPopout))
+			OpenPopout();
+	}
+
 	/// <summary>
 	/// Sets the <see cref="IsFocused"/> property to true and opens the popout if applicable.
 	/// </summary>
 	private async Task OnMainInputFocus(FocusEventArgs args)
 	{
 		IsFocused = true;
-		OpenPopout();
+
+		if (Options.HasFlag(InputDurationOptions.ClickPopout))
+			OpenPopout();
 
 		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}

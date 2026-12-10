@@ -508,10 +508,18 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			ResetStatus();
 	}
 
+	private async Task OnMainInputClicked(MouseEventArgs args)
+	{
+		if (Options.HasFlag(InputDateTimeOptions.ClickPopout))
+			OpenPopout();
+	}
+
 	private async Task OnMainInputFocus(FocusEventArgs args)
 	{
 		IsFocused = true;
-		OpenPopout();
+
+		if (Options.HasFlag(InputDateTimeOptions.ClickPopout))
+			OpenPopout();
 
 		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}

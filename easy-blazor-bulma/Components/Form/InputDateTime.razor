@@ -4,7 +4,7 @@
 @typeparam TValue
 
 <div class="datetimepicker-parent" @attributes='AdditionalAttributes.GetFilteredAttributes(EventFilter, true)'>
-    <input type="text" class="@MainCssClass" value='@CurrentValueAsString' onfocusin="this.select();" @ref=Element @onchange='OnChange' @onclick='OpenPopout' @onfocus='OnMainInputFocus' @onfocusout='OnMainInputFocusOut' @onkeydown='CheckKeyPress' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
+    <input type="text" class="@MainCssClass" value='@CurrentValueAsString' onfocusin="this.select();" @ref=Element @onchange='OnChange' @onclick='OnMainInputClicked' @onfocus='OnMainInputFocus' @onfocusout='OnMainInputFocusOut' @onkeydown='CheckKeyPress' @attributes='AdditionalAttributes.GetFilteredAttributes(CombinedFilter)' />
 
     @if (string.IsNullOrWhiteSpace(Icon) == false)
     {
