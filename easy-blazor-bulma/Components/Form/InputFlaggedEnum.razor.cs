@@ -32,7 +32,9 @@ public partial class InputFlaggedEnum<[DynamicallyAccessedMembers(DynamicallyAcc
 	[Parameter]
 	public bool HideZeroOption { get; set; } = true;
 
-	private readonly string[] Filter = new[] { "class", "switch-class", "label-class" };
+	private static readonly string[] Filter = ["class", "switch-class", "label-class"];
+	private static readonly string[] EventFilter = ["onclick"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TEnum)) ?? typeof(TEnum);
 	private bool IsNullable;

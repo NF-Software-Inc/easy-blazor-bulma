@@ -1128,6 +1128,7 @@ window.easyBlazorBulma = {
          * @param {string} listenerId The unique identifier for this listener.
          */
         UnregisterScrollListener: function (listenerId) {
+            this.scrollListeners ??= {};
             var listener = this.scrollListeners[listenerId];
 
             if (listener === null || listener === undefined)

@@ -2,14 +2,42 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label For="() => InputModel.FormattedTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left has-icons-right">
-            <InputDuration @bind-Value="InputModel.FormattedTest" Options="SignedOptions" Formatter="FormatDuration" />
-        </div>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label For="() => InputModel.FormattedTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left has-icons-right">
+                    <InputDuration @bind-Value="InputModel.FormattedTest" Options="SignedOptions" Formatter="FormatDuration" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates using <code>Formatter</code> to display a custom readable summary (such as <code>2d 2h 11m</code>) while the input is unfocused.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a nullable <code>TimeSpan?</code> value.</li>
+                        <li><code>Options</code>: Enables signed/multi-day durations with <code>ShowDays</code>/<code>ShowHours</code>/<code>ShowMinutes</code>, click popout, and text validation.</li>
+                        <li><code>Formatter</code>: Formats the unfocused input text using <code>FormatDuration</code>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Formatted Test: @(InputModel.FormattedTest?.ToString() ?? "Null")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();
@@ -34,6 +62,6 @@
     private class PageModel
     {
         [Display(Name = "Formatted Test", Description = "Input to test the Formatter function. The value is displayed as a readable summary while the input does not have focus.")]
-        public TimeSpan? FormattedTest { get; set; } = TimeSpan.FromHours(50);
+        public TimeSpan? FormattedTest { get; set; } = new TimeSpan(2, 2, 11, 0);
     }
 }

@@ -2,14 +2,43 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label For="() => InputModel.TimeOnlyTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left has-icons-right">
-            <InputDuration @bind-Value="InputModel.TimeOnlyTest" Options="Options" StepSeconds="30" StepMilliseconds="50" />
-        </div>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label For="() => InputModel.TimeOnlyTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left has-icons-right">
+                    <InputDuration @bind-Value="InputModel.TimeOnlyTest" Options="Options" StepSeconds="30" StepMilliseconds="50" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates <code>InputDuration</code> bound to a nullable <code>TimeOnly?</code> with a hover-triggered popout and custom second/millisecond step intervals.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a nullable <code>TimeOnly?</code> value.</li>
+                        <li><code>Options</code>: Configures <code>HoverPopout</code>, <code>ShowResetButton</code>, and hour/minute/second/millisecond pickers.</li>
+                        <li><code>StepSeconds</code>: Sets the seconds stepper increment to 30 seconds.</li>
+                        <li><code>StepMilliseconds</code>: Sets the milliseconds stepper increment to 50 milliseconds.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Time Only Test: @(InputModel.TimeOnlyTest?.ToString("HH:mm:ss.fff") ?? "Null")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();

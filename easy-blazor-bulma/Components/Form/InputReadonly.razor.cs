@@ -74,7 +74,7 @@ public partial class InputReadonly<[DynamicallyAccessedMembers(DynamicallyAccess
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = ["class", "icon-class", "readonly"];
+	private static readonly string[] Filter = ["class", "icon-class", "readonly"];
 
 	private CultureInfo FormatProvider => Culture ?? CultureInfo.CurrentCulture;
 

@@ -78,7 +78,7 @@ public partial class InputPhone<[DynamicallyAccessedMembers(DynamicallyAccessedM
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = ["class", "icon-class"];
+	private static readonly string[] Filter = ["class", "icon-class"];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);

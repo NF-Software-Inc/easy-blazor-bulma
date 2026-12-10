@@ -100,7 +100,9 @@ public partial class InputNumberPad<[DynamicallyAccessedMembers(DynamicallyAcces
 	private const int KeypadRows = 4;
 	private const int KeypadColumns = 3;
 
-	private readonly string[] Filter = ["class", "id", "columns-class", "column-class", "button-class"];
+	private static readonly string[] Filter = ["class", "id", "columns-class", "column-class", "button-class"];
+	private static readonly string[] EventFilter = ["onkeydown"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private bool IsNullable;
@@ -110,13 +112,13 @@ public partial class InputNumberPad<[DynamicallyAccessedMembers(DynamicallyAcces
 	private string DecimalSeparator => FormatProvider.NumberFormat.NumberDecimalSeparator;
 
 	private bool SupportsDecimals;
-	private bool WasDisplayInput;
-	private bool RegisterInputPreventDefault;
 	private bool? RegisteredUseArrowKeyNavigation;
 	private int LastColumnIndex;
 
+	private ElementReference? RegisteredInputElement;
 	private ElementReference? KeypadElement;
 	private ElementReference? CustomButtonElement;
+
 	private static readonly string[] PassthroughKeys = ["Escape", "Tab", "Enter"];
 	private static readonly string[] ArrowKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 	private static readonly string[] DefaultKeys = [.. PassthroughKeys, .. ArrowKeys];
@@ -209,20 +211,20 @@ public partial class InputNumberPad<[DynamicallyAccessedMembers(DynamicallyAcces
 	}
 
 	/// <inheritdoc />
-	protected override void OnParametersSet()
-	{
-		base.OnParametersSet();
-
-		if (DisplayInput && WasDisplayInput == false)
-			RegisterInputPreventDefault = true;
-
-		WasDisplayInput = DisplayInput;
-	}
-
-	/// <inheritdoc />
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		await base.OnAfterRenderAsync(firstRender);
+
+		if (DisplayInput && Element != null && Element.Value.Id != null && (RegisteredUseArrowKeyNavigation != UseArrowKeyNavigation || RegisteredInputElement?.Id != Element.Value.Id))
+		{
+			await JsRuntime.RegisterKeyDownPreventDefault(Element.Value, AllowedKeys, false);
+			RegisteredInputElement = Element;
+		}
+		else if (DisplayInput == false && RegisteredInputElement != null)
+		{
+			await JsRuntime.UnregisterKeyDownPreventDefault(RegisteredInputElement.Value);
+			RegisteredInputElement = null;
+		}
 
 		if (KeypadElement != null && KeypadElement.Value.Id != null && RegisteredUseArrowKeyNavigation != UseArrowKeyNavigation)
 		{
@@ -233,16 +235,7 @@ public partial class InputNumberPad<[DynamicallyAccessedMembers(DynamicallyAcces
 			if (CustomButtonElement != null && CustomButtonElement.Value.Id != null)
 				await JsRuntime.RegisterKeyDownPreventDefault(CustomButtonElement.Value, allowed, false, "button");
 
-			if (DisplayInput)
-				RegisterInputPreventDefault = true;
-
 			RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
-		}
-
-		if (RegisterInputPreventDefault && DisplayInput && Element != null && Element.Value.Id != null)
-		{
-			RegisterInputPreventDefault = false;
-			await JsRuntime.RegisterKeyDownPreventDefault(Element.Value, AllowedKeys, false);
 		}
 	}
 
@@ -251,8 +244,8 @@ public partial class InputNumberPad<[DynamicallyAccessedMembers(DynamicallyAcces
 	{
 		try
 		{
-			if (Element != null && Element.Value.Id != null)
-				await JsRuntime.UnregisterKeyDownPreventDefault(Element.Value);
+			if (RegisteredInputElement != null)
+				await JsRuntime.UnregisterKeyDownPreventDefault(RegisteredInputElement.Value);
 
 			if (KeypadElement != null && KeypadElement.Value.Id != null)
 				await JsRuntime.UnregisterKeyDownPreventDefault(KeypadElement.Value);

@@ -2,19 +2,72 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label For="() => InputModel.DateTimeTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left has-icons-right">
-            <InputDateTime @bind-Value="InputModel.DateTimeTest" StartOfWeek="DayOfWeek.Monday" />
-        </div>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label For="() => InputModel.DateTimeTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left has-icons-right">
+                    <InputDateTime @bind-Value=InputModel.DateTimeTest @bind-Value:after="OnDateTimeChanged" @onfocus="OnDateTimeFocus" StartOfWeek="DayOfWeek.Monday" />
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <button type="button" class="button is-info" @onclick="ApplyExternalUpdate">Simulate External Update</button>
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Basic usage of <code>InputDateTime</code> bound to a non-nullable <code>DateTime</code> with focus and value-changed event handling.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a non-nullable <code>DateTime</code> value.</li>
+                        <li><code>@@bind-Value:after</code>: Runs <code>OnDateTimeChanged</code> after the value updates.</li>
+                        <li><code>@@onfocus</code>: Runs <code>OnDateTimeFocus</code> when the input receives focus.</li>
+                        <li><code>StartOfWeek</code>: Sets Monday as the first day displayed on the calendar view.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Date Time Test: @InputModel.DateTimeTest.ToString("g")</li>
+                        <li>Last Event: @(LastEvent ?? "None")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();
+    private int FocusCount;
+    private string? LastEvent;
 
     private readonly TooltipOptions TooltipDisplayMode = TooltipOptions.Right | TooltipOptions.HasArrow | TooltipOptions.Multiline;
+
+    private void OnDateTimeFocus(Microsoft.AspNetCore.Components.Web.FocusEventArgs args)
+    {
+        FocusCount++;
+        LastEvent = $"Date Time Test focused ({FocusCount})";
+    }
+
+    private void OnDateTimeChanged()
+    {
+        LastEvent = $"Date Time Test changed to {InputModel.DateTimeTest:g}";
+    }
+
+    private void ApplyExternalUpdate()
+    {
+        InputModel.DateTimeTest = DateTime.Now.AddHours(2);
+    }
 
     private class PageModel
     {

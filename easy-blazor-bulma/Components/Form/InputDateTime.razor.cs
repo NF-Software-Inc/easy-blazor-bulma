@@ -16,6 +16,7 @@ namespace easy_blazor_bulma;
 /// </summary>
 /// <typeparam name="TValue">The bound value type: <see cref="DateTime"/>, <see cref="DateOnly"/>, <see cref="TimeSpan"/>, <see cref="TimeOnly"/>, or a nullable form of one of these types.</typeparam>
 /// <remarks>
+/// <para>Use <see cref="PopoutInitializer"/> to customize the popout's starting value when initialized, reset, or synced from typed input and external updates — such as rounding an unaligned time like <b>15:34</b> to <b>15:30</b> for 15-minute stepping.</para>
 /// <para><b>Additional attributes for custom styling:</b></para>
 /// <list type="bullet">
 ///   <item><term><c>datetimepicker-class</c></term><description>Classes added to the date and time popout.</description></item>
@@ -115,6 +116,24 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 		InputDateTimeOptions.ValidateTextInput;
 
 	/// <summary>
+	/// Specifies whether the up and down arrow keys should be used to update time picker input values.
+	/// </summary>
+	/// <remarks>
+	/// Set to <see langword="false"/> when embedding the input inside a container, such as a table or grid, that handles arrow-key focus navigation.
+	/// </remarks>
+	[Parameter]
+	public bool UseArrowKeyNavigation { get; set; } = true;
+
+	/// <summary>
+	/// An optional function used to compute the popout's value when initialized or synced from the bound value.
+	/// </summary>
+	/// <remarks>
+	/// Useful for scenarios such as rounding to the nearest 15-minute interval or setting a default time when the bound value is <see langword="null"/>.
+	/// </remarks>
+	[Parameter]
+	public Func<DateTime, DateTime>? PopoutInitializer { get; set; }
+
+	/// <summary>
 	/// Gets or sets the associated <see cref="ElementReference"/>.
 	/// <para>
 	/// May be <see langword="null"/> if accessed before the component is rendered.
@@ -123,7 +142,9 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 	[DisallowNull]
 	public ElementReference? Element { get; private set; }
 
-	private readonly string[] Filter = ["class", "datetimepicker-class", "icon-class"];
+	private static readonly string[] Filter = ["class", "datetimepicker-class", "icon-class"];
+	private static readonly string[] EventFilter = ["onclick", "onfocusin", "onfocusout", "onkeydown"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter, "onchange", "onfocus"];
 
 	[Inject]
 	private IServiceProvider ServiceProvider { get; init; } = default!;
@@ -133,12 +154,17 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private DateTime? InitialValue;
 	private DateTime PopoutValue;
+
 	private bool IsPopoutDisplayed;
 	private DateTimePart? IsPopoutRefreshing;
 	private PopoutDisplayMode DisplayMode = PopoutDisplayMode.Calendar;
+	private const string PopoutFormId = "easy-blazor-bulma-inputdatetime-popout-form";
 
 	private ElementReference? TimePickerElement;
+	private bool? RegisteredUseArrowKeyNavigation;
 	private readonly string[] DefaultKeys = ["ArrowDown", "ArrowUp"];
+
+	private string[] PreventDefaultKeys => UseArrowKeyNavigation ? DefaultKeys : [];
 
 	/// <summary>
 	/// Indicates whether the main input is currently focused. Used to determine whether to apply formatting to the value.
@@ -273,7 +299,7 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 		// Set starting values
 		InitialValue = IsNullable && CurrentValue == null ? null : ValueAsDateTime;
-		PopoutValue = ValueAsDateTime;
+		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	/// <inheritdoc />
@@ -281,11 +307,32 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 	{
 		await base.OnAfterRenderAsync(firstRender);
 
-		if (firstRender && TimePickerElement != null && TimePickerElement.Value.Id != null)
+		if (TimePickerElement != null && TimePickerElement.Value.Id != null)
 		{
-			await JsRuntime.RegisterKeyDownPreventDefault(TimePickerElement.Value, DefaultKeys, targetSelector: "input[type='number']");
-			await JsRuntime.RegisterWheelPreventDefault(TimePickerElement.Value, "input[type='number']");
+			if (firstRender)
+				await JsRuntime.RegisterWheelPreventDefault(TimePickerElement.Value, "input[type='number']");
+
+			if (RegisteredUseArrowKeyNavigation != UseArrowKeyNavigation)
+			{
+				if (UseArrowKeyNavigation)
+					await JsRuntime.RegisterKeyDownPreventDefault(TimePickerElement.Value, PreventDefaultKeys, targetSelector: "input[type='number']");
+				else if (RegisteredUseArrowKeyNavigation == true)
+					await JsRuntime.UnregisterKeyDownPreventDefault(TimePickerElement.Value);
+
+				RegisteredUseArrowKeyNavigation = UseArrowKeyNavigation;
+			}
 		}
+	}
+
+	/// <inheritdoc />
+	public async override Task SetParametersAsync(ParameterView parameters)
+	{
+		var changed = parameters.TryGetValue<TValue>(nameof(Value), out var updated) && EqualityComparer<TValue>.Default.Equals(updated, Value) == false;
+
+		await base.SetParametersAsync(parameters);
+
+		if (changed)
+			PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	/// <inheritdoc />
@@ -466,10 +513,12 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			ResetStatus();
 	}
 
-	private void OnMainInputFocus()
+	private async Task OnMainInputFocus(FocusEventArgs args)
 	{
 		IsFocused = true;
 		OpenPopout();
+
+		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}
 
 	private void OnMainInputFocusOut() => IsFocused = false;
@@ -493,6 +542,9 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			CurrentValueAsString = null;
 		else if (save || reset)
 			CurrentValueAsString = FormatDateTime(PopoutValue);
+
+		if ((value != null || reset) && PopoutInitializer != null)
+			PopoutValue = PopoutInitializer.Invoke(PopoutValue);
 	}
 
 	private void ResetButtonHandler()
@@ -501,12 +553,14 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			CurrentValueAsString = null;
 		else
 			CurrentValueAsString = FormatDateTime(InitialValue!.Value);
+
+		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	private void OnChange(ChangeEventArgs args)
 	{
 		CurrentValueAsString = args.Value?.ToString();
-		PopoutValue = ValueAsDateTime;
+		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
 	}
 
 	private void OnYearSelected(int year)
@@ -529,7 +583,7 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private void OnKeyDown(KeyboardEventArgs args, DateTimePart part)
 	{
-		if (DefaultKeys.Contains(args.Key) == false)
+		if (UseArrowKeyNavigation == false || DefaultKeys.Contains(args.Key) == false)
 			return;
 
 		var adjustment = part switch

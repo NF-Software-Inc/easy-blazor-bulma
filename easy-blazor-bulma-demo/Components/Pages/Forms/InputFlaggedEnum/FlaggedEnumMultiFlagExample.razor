@@ -2,14 +2,41 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label For="() => InputModel.MultiEnumFlagTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left has-icons-right">
-            <InputFlaggedEnum @bind-Value="InputModel.MultiEnumFlagTest" HideZeroOption="false" />
-        </div>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label For="() => InputModel.MultiEnumFlagTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left has-icons-right">
+                    <InputFlaggedEnum @bind-Value="InputModel.MultiEnumFlagTest" HideZeroOption="false" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates <code>InputFlaggedEnum</code> with a nullable <code>[Flags]</code> enum that includes combined multi-bit options (such as <code>OneAndTwo</code>).</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a nullable <code>TestMultiFlags?</code> value.</li>
+                        <li><code>HideZeroOption</code>: Set to <code>false</code> so the zero-value option (<code>None</code>) is displayed.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Multi-Flag Enum Test: @(InputModel.MultiEnumFlagTest?.ToString() ?? "Null")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();

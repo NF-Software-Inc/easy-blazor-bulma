@@ -1,0 +1,88 @@
+@using System.ComponentModel.DataAnnotations
+
+@namespace easy_blazor_bulma_demo.Components.Pages.Forms
+
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label For="() => InputModel.PopoutInitializerTest" TooltipMode="TooltipDisplayMode" />
+				<div class="control has-icons-left has-icons-right">
+					<InputDateTime @bind-Value=InputModel.PopoutInitializerTest Options="PopoutInitializerOptions" StepMinutes="15" PopoutInitializer="RoundTo15Minutes" />
+				</div>
+			</div>
+			<div class="field">
+				<div class="control">
+					<button type="button" class="button is-info" @onclick="ApplyExternalUpdate">Simulate External Update</button>
+				</div>
+			</div>
+        </EditForm>
+    </div>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates using <code>PopoutInitializer</code> to round an unaligned <code>DateTime</code> to the nearest 15-minute interval when the popout initializes, resets, or syncs from external updates.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a non-nullable <code>DateTime</code> value.</li>
+                        <li><code>Options</code>: Configures click-to-open popout behavior, Accept/Cancel/Now/Reset buttons, and date/hour/minute pickers.</li>
+                        <li><code>StepMinutes</code>: Sets the minute stepper increment to 15 minutes.</li>
+                        <li><code>PopoutInitializer</code>: Rounds the bound value to the nearest 15-minute interval (<code>RoundTo15Minutes</code>) for popout initialization.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Popout Initializer Test: @InputModel.PopoutInitializerTest.ToString("g")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
+
+@code {
+    private readonly PageModel InputModel = new();
+
+    private readonly InputDateTimeOptions PopoutInitializerOptions = InputDateTimeOptions.ClickPopout |
+		InputDateTimeOptions.PopoutBottom |
+		InputDateTimeOptions.PopoutLeft |
+		InputDateTimeOptions.ShowNowButton |
+		InputDateTimeOptions.ShowResetButton |
+		InputDateTimeOptions.ShowAcceptButton |
+		InputDateTimeOptions.ShowCancelButton |
+		InputDateTimeOptions.UseAutomaticStatusColors |
+		InputDateTimeOptions.ShowDate |
+		InputDateTimeOptions.ShowHours |
+		InputDateTimeOptions.ShowMinutes |
+		InputDateTimeOptions.ValidateTextInput;
+
+    private readonly TooltipOptions TooltipDisplayMode = TooltipOptions.Right | TooltipOptions.HasArrow | TooltipOptions.Multiline;
+
+    /// <summary>
+	/// Rounds a <see cref="DateTime"/> to the nearest 15-minute interval for popout initialization.
+	/// </summary>
+	/// <param name="value">The bound value converted to a <see cref="DateTime"/>.</param>
+	private static DateTime RoundTo15Minutes(DateTime value)
+	{
+		var interval = TimeSpan.FromMinutes(15).Ticks;
+		var roundedTicks = (long)Math.Round(value.TimeOfDay.Ticks / (double)interval, MidpointRounding.AwayFromZero) * interval;
+
+		return value.Date.AddTicks(roundedTicks);
+	}
+
+	private void ApplyExternalUpdate()
+	{
+		InputModel.PopoutInitializerTest = DateTime.Today.AddHours(8).AddMinutes(22);
+	}
+
+    private class PageModel
+    {
+        [Display(Name = "Popout Initializer Test", Description = "Input with an unrounded initial time (3:34 PM) whose popout initializes to the nearest 15-minute interval (3:30 PM) with 15-minute steps.")]
+		public DateTime PopoutInitializerTest { get; set; } = DateTime.Today.AddHours(15).AddMinutes(34);
+    }
+}

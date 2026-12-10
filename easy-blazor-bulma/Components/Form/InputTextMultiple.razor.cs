@@ -51,7 +51,10 @@ public partial class InputTextMultiple : InputBase<List<string>>, IAsyncDisposab
 	[Inject]
 	private IJSRuntime JsRuntime { get; init; } = default!;
 
-	private readonly string[] Filter = ["class", "button-class", "tag-class"];
+	private static readonly string[] Filter = ["class", "button-class", "tag-class"];
+	private static readonly string[] EventFilter = ["oninput", "onkeyup"];
+	private static readonly string[] CombinedFilter = [.. Filter, .. EventFilter];
+
 	private readonly string[] DefaultKeys = ["Enter"];
 	private string? InputValue;
 

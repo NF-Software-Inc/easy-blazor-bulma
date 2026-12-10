@@ -2,24 +2,69 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label For="() => InputModel.RollupTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left has-icons-right">
-            <InputDuration @bind-Value="InputModel.RollupTest" Options="RollupOptions" StepMinutes="15" />
-        </div>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel" OnValidSubmit="OnValidSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="field">
+                <Label For="() => InputModel.RollupTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left has-icons-right">
+                    <InputDuration @bind-Value="InputModel.RollupTest" Options="RollupOptions" StepMinutes="15" />
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <SubmitButton DisplayText="Submit" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates rolling hours up into the largest displayed column (<code>Minutes</code>) and submitting the form with validation.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a non-nullable <code>TimeSpan</code> value.</li>
+                        <li><code>Options</code>: Enables <code>DisplayHoursAsMinutes</code>, <code>AllowGreaterThan24Hours</code>, <code>ShowMinutes</code>/<code>ShowSeconds</code>, click popout, and text validation.</li>
+                        <li><code>StepMinutes</code>: Sets the minutes stepper increment to 15 minutes.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Rollup Test: @InputModel.RollupTest</li>
+                    </ul>
+                    @if (string.IsNullOrWhiteSpace(SubmitMessage) == false)
+                    {
+                        <p class="block">@SubmitMessage</p>
+                    }
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();
 
     private readonly InputDurationOptions RollupOptions = InputDurationOptions.ClickPopout | InputDurationOptions.PopoutBottom | InputDurationOptions.PopoutLeft | InputDurationOptions.UpdateOnPopoutChange | InputDurationOptions.UseAutomaticStatusColors | InputDurationOptions.ValidateTextInput | InputDurationOptions.ShowResetButton | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds | InputDurationOptions.AllowGreaterThan24Hours | InputDurationOptions.DisplayHoursAsMinutes;
     private readonly TooltipOptions TooltipDisplayMode = TooltipOptions.Right | TooltipOptions.HasArrow | TooltipOptions.Multiline;
+    private string? SubmitMessage;
+
+    private void OnValidSubmit()
+    {
+        SubmitMessage = $"Valid submit at {DateTime.Now:G}";
+    }
 
     private class PageModel
     {
         [Display(Name = "Rollup Test", Description = "Input to test roll up into the largest displayed column. Minutes is the largest column shown, so it displays the total number of minutes rather than the minutes component.")]
-        public TimeSpan RollupTest { get; set; } = TimeSpan.FromMinutes(135);
+        public TimeSpan RollupTest { get; set; } = new TimeSpan(0, 137, 8);
     }
 }
