@@ -8,6 +8,7 @@ using Microsoft.JSInterop;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Numerics;
 
 namespace easy_blazor_bulma;
 
@@ -187,6 +188,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private bool IsNullable;
+	private bool IsInitialized;
 	private ILogger<InputDuration<TValue>>? Logger;
 
 	private CultureInfo DisplayProvider => Culture ?? CultureInfo.CurrentCulture;
@@ -279,68 +281,12 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 
 		// Get services
 		Logger = ServiceProvider.GetService<ILogger<InputDuration<TValue>>>();
-
-		// Validation
-		if (Options.HasAllFlags(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.ShowDays))
-		{
-			Options &= ~InputDurationOptions.DisplayDaysAsHours;
-			Logger?.LogWarning("Cannot set both DisplayDaysAsHours and ShowDays for InputDuration.");
-		}
-
-		if (Options.HasAllFlags(InputDurationOptions.DisplayHoursAsMinutes | InputDurationOptions.ShowHours))
-		{
-			Options &= ~InputDurationOptions.DisplayHoursAsMinutes;
-			Logger?.LogWarning("Cannot set both DisplayHoursAsMinutes and ShowHours for InputDuration.");
-		}
-
-		if (Options.HasAllFlags(InputDurationOptions.DisplayMinutesAsSeconds | InputDurationOptions.ShowMinutes))
-		{
-			Options &= ~InputDurationOptions.DisplayMinutesAsSeconds;
-			Logger?.LogWarning("Cannot set both DisplayMinutesAsSeconds and ShowMinutes for InputDuration.");
-		}
-
-		if (Options.HasAllFlags(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.DisplayHoursAsMinutes))
-		{
-			Options &= ~InputDurationOptions.DisplayDaysAsHours;
-			Logger?.LogWarning("Cannot set both DisplayDaysAsHours and DisplayHoursAsMinutes for InputDuration.");
-		}
-
-		if (Options.HasAllFlags(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.DisplayMinutesAsSeconds))
-		{
-			Options &= ~InputDurationOptions.DisplayDaysAsHours;
-			Logger?.LogWarning("Cannot set both DisplayDaysAsHours and DisplayMinutesAsSeconds for InputDuration.");
-		}
-
-		if (Options.HasAllFlags(InputDurationOptions.DisplayHoursAsMinutes | InputDurationOptions.DisplayMinutesAsSeconds))
-		{
-			Options &= ~InputDurationOptions.DisplayHoursAsMinutes;
-			Logger?.LogWarning("Cannot set both DisplayHoursAsMinutes and DisplayMinutesAsSeconds for InputDuration.");
-		}
-
-		if (Options.HasAnyFlag(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.DisplayHoursAsMinutes | InputDurationOptions.DisplayMinutesAsSeconds) && Options.HasFlag(InputDurationOptions.ConvertDecimals))
-		{
-			Options &= ~InputDurationOptions.ConvertDecimals;
-			Logger?.LogWarning("Cannot combine ConvertDecimals with any of DisplayDaysAsHours, DisplayHoursAsMinutes, or DisplayMinutesAsSeconds for InputDuration.");
-		}
-
-		if (Options.HasFlag(InputDurationOptions.ShowMilliseconds) &&
-			Options.HasFlag(InputDurationOptions.ShowSeconds) == false &&
-			Options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes))
-		{
-			Options &= ~InputDurationOptions.ShowMilliseconds;
-			Logger?.LogWarning("Cannot combine ShowMilliseconds with days, hours, or minutes without ShowSeconds for InputDuration.");
-		}
-
-		// Unset invalid options
-		if (UnderlyingType == typeof(TimeOnly) && Options.HasAnyFlag(InputDurationOptions.AllowNegative | InputDurationOptions.AllowGreaterThan24Hours))
-		{
-			Options &= ~(InputDurationOptions.AllowNegative | InputDurationOptions.AllowGreaterThan24Hours);
-			Logger?.LogWarning("Cannot set AllowNegative or AllowGreaterThan24Hours flags when using {type} with InputDuration.", nameof(TimeOnly));
-		}
+		Options = GetValidatedOptions(Options, true);
 
 		// Set starting values
 		InitialValue = IsNullable && CurrentValue == null ? null : ValueAsTimeSpan;
 		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsTimeSpan) : ValueAsTimeSpan;
+		IsInitialized = true;
 	}
 
 	/// <inheritdoc />
@@ -369,8 +315,17 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 	public async override Task SetParametersAsync(ParameterView parameters)
 	{
 		var changed = parameters.TryGetValue<TValue>(nameof(Value), out var updated) && EqualityComparer<TValue>.Default.Equals(updated, Value) == false;
+		var log = IsInitialized && parameters.TryGetValue<InputDurationOptions>(nameof(Options), out var options) && GetValidatedOptions(options, false) != Options;
 
 		await base.SetParametersAsync(parameters);
+
+		if (IsInitialized)
+		{
+			var validated = GetValidatedOptions(Options, log);
+
+			if (validated != Options)
+				Options = validated;
+		}
 
 		if (changed)
 			PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsTimeSpan) : ValueAsTimeSpan;
@@ -391,6 +346,133 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 
 		((IDisposable)this).Dispose();
 		GC.SuppressFinalize(this);
+	}
+
+	private InputDurationOptions GetValidatedOptions(InputDurationOptions options, bool log)
+	{
+		// Configure logging
+		var logger = log ? Logger : null;
+
+		// Default options
+		if (options == InputDurationOptions.None)
+		{
+			options = InputDurationOptions.ClickPopout | InputDurationOptions.PopoutBottom | InputDurationOptions.PopoutLeft | InputDurationOptions.ShowResetButton | InputDurationOptions.UpdateOnPopoutChange | InputDurationOptions.UseAutomaticStatusColors | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds | InputDurationOptions.ValidateTextInput;
+			logger?.LogWarning("No options were provided for InputDuration; applying default options.");
+		}
+
+		// Type checks
+		if (UnderlyingType == typeof(TimeOnly) && options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.AllowNegative | InputDurationOptions.AllowGreaterThan24Hours | InputDurationOptions.DisplayDaysAsHours))
+		{
+			options &= ~(InputDurationOptions.ShowDays | InputDurationOptions.AllowNegative | InputDurationOptions.AllowGreaterThan24Hours | InputDurationOptions.DisplayDaysAsHours);
+			logger?.LogWarning("Cannot set ShowDays, AllowNegative, AllowGreaterThan24Hours, or DisplayDaysAsHours flags when using {type} with InputDuration.", nameof(TimeOnly));
+		}
+
+		// Popout checks
+		if (options.HasAnyFlag(InputDurationOptions.NoPopout | InputDurationOptions.HoverPopout | InputDurationOptions.ClickPopout) == false)
+		{
+			options |= InputDurationOptions.NoPopout;
+			logger?.LogInformation("No popout trigger option set for InputDuration; defaulting to NoPopout.");
+		}
+
+		if (options.HasFlag(InputDurationOptions.NoPopout) && options.HasAnyFlag(InputDurationOptions.HoverPopout | InputDurationOptions.ClickPopout))
+		{
+			options &= ~(InputDurationOptions.HoverPopout | InputDurationOptions.ClickPopout);
+			logger?.LogInformation("Cannot combine NoPopout with HoverPopout or ClickPopout for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.PopoutTop | InputDurationOptions.PopoutBottom))
+		{
+			options &= ~InputDurationOptions.PopoutTop;
+			logger?.LogInformation("Cannot set both PopoutTop and PopoutBottom for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.PopoutLeft | InputDurationOptions.PopoutRight))
+		{
+			options &= ~InputDurationOptions.PopoutRight;
+			logger?.LogInformation("Cannot set both PopoutLeft and PopoutRight for InputDuration.");
+		}
+
+		// Display X as Y checks
+		if (options.HasAllFlags(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.ShowDays) || (options.HasFlag(InputDurationOptions.DisplayDaysAsHours) && options.HasFlag(InputDurationOptions.ShowHours) == false))
+		{
+			options &= ~InputDurationOptions.DisplayDaysAsHours;
+			logger?.LogWarning("DisplayDaysAsHours requires ShowHours and cannot be combined with ShowDays for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.DisplayHoursAsMinutes | InputDurationOptions.ShowHours) || (options.HasFlag(InputDurationOptions.DisplayHoursAsMinutes) && (options.HasFlag(InputDurationOptions.ShowMinutes) == false || options.HasFlag(InputDurationOptions.ShowDays))))
+		{
+			options &= ~InputDurationOptions.DisplayHoursAsMinutes;
+			logger?.LogWarning("DisplayHoursAsMinutes requires ShowMinutes and cannot be combined with ShowDays or ShowHours for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.DisplayMinutesAsSeconds | InputDurationOptions.ShowMinutes) || (options.HasFlag(InputDurationOptions.DisplayMinutesAsSeconds) && (options.HasFlag(InputDurationOptions.ShowSeconds) == false || options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours))))
+		{
+			options &= ~InputDurationOptions.DisplayMinutesAsSeconds;
+			logger?.LogWarning("DisplayMinutesAsSeconds requires ShowSeconds and cannot be combined with ShowDays, ShowHours, or ShowMinutes for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.DisplayHoursAsMinutes))
+		{
+			options &= ~InputDurationOptions.DisplayDaysAsHours;
+			logger?.LogWarning("Cannot set both DisplayDaysAsHours and DisplayHoursAsMinutes for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.DisplayDaysAsHours | InputDurationOptions.DisplayMinutesAsSeconds))
+		{
+			options &= ~InputDurationOptions.DisplayDaysAsHours;
+			logger?.LogWarning("Cannot set both DisplayDaysAsHours and DisplayMinutesAsSeconds for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.DisplayHoursAsMinutes | InputDurationOptions.DisplayMinutesAsSeconds))
+		{
+			options &= ~InputDurationOptions.DisplayHoursAsMinutes;
+			logger?.LogWarning("Cannot set both DisplayHoursAsMinutes and DisplayMinutesAsSeconds for InputDuration.");
+		}
+
+		if (options.HasAllFlags(InputDurationOptions.DisplayMinutesAsSeconds | InputDurationOptions.ConvertDecimals))
+		{
+			options &= ~InputDurationOptions.ConvertDecimals;
+			logger?.LogWarning("Cannot combine ConvertDecimals with DisplayMinutesAsSeconds for InputDuration.");
+		}
+
+		// Too many or missing parts checks
+		if (options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds | InputDurationOptions.ShowMilliseconds) == false)
+		{
+			options |= InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds;
+			logger?.LogWarning("Must set at least one unit display flag for InputDuration; defaulting to hours, minutes, and seconds.");
+		}
+
+		if (options.HasFlag(InputDurationOptions.ShowMilliseconds) && options.HasFlag(InputDurationOptions.ShowSeconds) == false && options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes))
+		{
+			options &= ~InputDurationOptions.ShowMilliseconds;
+			logger?.LogWarning("Cannot combine ShowMilliseconds with days, hours, or minutes without ShowSeconds for InputDuration.");
+		}
+
+		if (options.HasFlag(InputDurationOptions.ShowDays) && options.HasFlag(InputDurationOptions.ShowHours) == false && options.HasAnyFlag(InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds))
+		{
+			options |= InputDurationOptions.ShowHours;
+			logger?.LogWarning("Added ShowHours because InputDuration cannot skip hours between days and smaller units.");
+		}
+
+		if (options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours) && options.HasFlag(InputDurationOptions.ShowMinutes) == false && options.HasFlag(InputDurationOptions.ShowSeconds))
+		{
+			options |= InputDurationOptions.ShowMinutes;
+			logger?.LogWarning("Added ShowMinutes because InputDuration cannot skip minutes between hours and seconds.");
+		}
+
+		if (options.HasFlag(InputDurationOptions.ShowDays) && options.HasFlag(InputDurationOptions.AllowGreaterThan24Hours) == false)
+		{
+			options |= InputDurationOptions.AllowGreaterThan24Hours;
+			logger?.LogWarning("Added AllowGreaterThan24Hours because ShowDays is set for InputDuration.");
+		}
+
+		if (options.HasFlag(InputDurationOptions.ConvertDecimals) && (options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowMilliseconds) || BitOperations.PopCount((uint)(options & (InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds))) < 2))
+		{
+			options &= ~InputDurationOptions.ConvertDecimals;
+			logger?.LogWarning("ConvertDecimals requires at least two of ShowHours, ShowMinutes, or ShowSeconds and cannot be combined with ShowDays or ShowMilliseconds for InputDuration.");
+		}
+
+		return options;
 	}
 
 	/// <inheritdoc/>
