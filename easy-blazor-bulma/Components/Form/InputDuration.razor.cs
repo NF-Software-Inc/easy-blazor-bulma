@@ -508,8 +508,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 				return false;
 			}
 
-			var allowedPeriods = Options.HasAllFlags(InputDurationOptions.ShowDays | InputDurationOptions.ShowMilliseconds) &&
-				Options.HasFlag(InputDurationOptions.DisplayDaysAsHours) == false ? 2 : 1;
+			var allowedPeriods = Options.HasAllFlags(InputDurationOptions.ShowDays | InputDurationOptions.ShowMilliseconds) && Options.HasFlag(InputDurationOptions.DisplayDaysAsHours) == false ? 2 : 1;
 
 			if (value.Count(x => x == '-') > 1 || value.Count(x => x == '.') > allowedPeriods || value.Count(x => x == ':') > 2)
 			{
@@ -545,22 +544,11 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 			}
 		}
 
-		// Fix formatting
-		if (string.IsNullOrWhiteSpace(value) == false)
-			value = FixStringFormatting(value);
-
 		// Try parse
 		try
 		{
-			if (string.IsNullOrWhiteSpace(value) == false && Options.HasFlag(InputDurationOptions.ConvertDecimals) && value.Count(x => x == '.') == 1)
-			{
-				var parts = value.Split('.');
-
-				if (float.TryParse($"0.{parts[1]}", CultureInfo.InvariantCulture, out var parsed) && (parsed * 60.0) < 59.5)
-					value = $"{parts[0]}:{((int)Math.Round(parsed * 60.0)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0')}";
-				else
-					throw new FormatException("Failed converting decimal to minutes or seconds.");
-			}
+			if (string.IsNullOrWhiteSpace(value) == false)
+				value = FixStringFormatting(value);
 
 			if (string.IsNullOrWhiteSpace(value))
 			{
@@ -618,36 +606,17 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 		if (value.EndsWith('.') || value.EndsWith(':'))
 			value = $"{value}00";
 
-		var showOnlyMilliseconds = Options.HasFlag(InputDurationOptions.ShowMilliseconds) &&
-			Options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds) == false;
-
-		if (showOnlyMilliseconds)
-		{
-			var totalMilliseconds = Math.Abs(double.Parse(value, CultureInfo.InvariantCulture));
-			value = TimeSpan.FromMilliseconds(totalMilliseconds).ToString("c", CultureInfo.InvariantCulture);
-
-			return negative ? '-' + value : value;
-		}
-
 		// Decimal values
-		if (value.Contains('.') && value.Contains(':') == false)
+		if (Options.HasFlag(InputDurationOptions.ConvertDecimals) && value.Count(x => x == '.') == 1)
 		{
-			if (Options.HasFlag(InputDurationOptions.DisplayDaysAsHours))
-			{
-				var parts = value.Split('.');
-				var partial = float.Parse($"0.{parts[1]}", CultureInfo.InvariantCulture) * 60.0;
-				var end = partial < 59.5 ? ((int)Math.Round(partial)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0') : "59";
+			var parts = value.Split('.');
 
-				value = $"{parts[0]}:{end}:00";
-			}
-			else if (Options.HasFlag(InputDurationOptions.DisplayHoursAsMinutes))
-			{
-				var parts = value.Split('.');
-				var partial = float.Parse($"0.{parts[1]}", CultureInfo.InvariantCulture) * 60.0;
-				var end = partial < 59.5 ? ((int)Math.Round(partial)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0') : "59";
+			if (float.TryParse($"0.{parts[1]}", CultureInfo.InvariantCulture, out var partial) == false)
+				throw new FormatException("Failed converting decimal to minutes or seconds.");
 
-				value = $"{parts[0]}:{end}";
-			}
+			var end = (partial * 60.0F) < 59.5F ? ((int)Math.Round(partial * 60.0F)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0') : "59";
+
+			value = $"{parts[0]}:{end}";
 		}
 
 		// Integral values
@@ -691,8 +660,13 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 		}
 		else if (Options.HasFlag(InputDurationOptions.DisplayMinutesAsSeconds))
 		{
-			var totalSeconds = Math.Abs(double.Parse(value, CultureInfo.InvariantCulture));
-			value = TimeSpan.FromSeconds(totalSeconds).ToString("c", CultureInfo.InvariantCulture);
+			var total = Math.Abs(double.Parse(value, CultureInfo.InvariantCulture));
+			value = TimeSpan.FromSeconds(total).ToString("c", CultureInfo.InvariantCulture);
+		}
+		else if (Options.HasFlag(InputDurationOptions.ShowMilliseconds) && Options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds) == false)
+		{
+			var total = Math.Abs(double.Parse(value, CultureInfo.InvariantCulture));
+			value = TimeSpan.FromMilliseconds(total).ToString("c", CultureInfo.InvariantCulture);
 		}
 
 		if (negative)
