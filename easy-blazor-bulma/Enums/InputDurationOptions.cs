@@ -7,7 +7,7 @@
 public enum InputDurationOptions
 {
 	/// <summary>
-	/// Creates an input with no options set.
+	/// No options are set. The input will use the default options.
 	/// </summary>
 	None = 0b_00000000_00000000_00000000_00000000,
 

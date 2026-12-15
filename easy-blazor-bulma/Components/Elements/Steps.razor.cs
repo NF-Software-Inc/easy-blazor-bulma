@@ -56,6 +56,12 @@ public partial class Steps : ComponentBase
 	public bool IsClickable { get; set; } = true;
 
 	/// <summary>
+	/// Automatically selects the first step when no <see cref="Active"/> tab is specified.
+	/// </summary>
+	[Parameter]
+	public bool AutoSelectFirstStep { get; set; } = true;
+
+	/// <summary>
 	/// Event that occurs when a step in the steps component is clicked.
 	/// </summary>
 	[Parameter]
@@ -109,39 +115,26 @@ public partial class Steps : ComponentBase
 	}
 
 	/// <inheritdoc/>
-	protected async override Task OnInitializedAsync()
+	protected override void OnInitialized()
 	{
 		Logger = ServiceProvider.GetService<ILogger<Steps>>();
-
-		if (ActiveIndex == -1 && Children.Count > 0)
-		{
-			ActiveIndex = Children[0].Index;
-			Active = Children[0].Name;
-
-			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
-		}
 	}
 
 	/// <inheritdoc/>
-	protected override void OnParametersSet()
+	public override async Task SetParametersAsync(ParameterView parameters)
 	{
-		base.OnParametersSet();
+		var previous = Active;
+		var indexed = Children.FirstOrDefault(x => x.Index == ActiveIndex)?.Name;
 
-		var active = Children.FirstOrDefault(x => x.Index == ActiveIndex);
+		if (parameters.TryGetValue<string?>(nameof(Active), out var active) && active != previous && active != indexed)
+			ActiveIndex = string.IsNullOrEmpty(active) == false ? Children.FirstOrDefault(x => x.Name == active)?.Index ?? -1 : -1;
 
-		if ((active != null && Active != active.Name) || (active == null && string.IsNullOrWhiteSpace(Active) == false))
-		{
-			if (string.IsNullOrWhiteSpace(Active) == false)
-				ActiveIndex = Children.FirstOrDefault(x => x.Name == Active)?.Index ?? -1;
-			else
-				ActiveIndex = -1;
-		}
+		await base.SetParametersAsync(parameters);
 	}
 
 	internal async Task AddChild(Step step)
 	{
-		if (step.Name == null)
+		if (string.IsNullOrEmpty(step.Name))
 		{
 			Logger?.LogError("Steps must have a name assigned.");
 			return;
@@ -150,13 +143,19 @@ public partial class Steps : ComponentBase
 		step.Index = Children.Count != 0 ? Children.Max(x => x.Index) + 1 : 0;
 		Children.Add(step);
 
-		if (ActiveIndex == -1)
+		if (string.IsNullOrEmpty(Active))
+		{
+			if (AutoSelectFirstStep && ActiveIndex == -1 && Children.Count == 1)
+			{
+				ActiveIndex = step.Index;
+
+				if (ActiveChanged.HasDelegate)
+					await ActiveChanged.InvokeAsync(step.Name);
+			}
+		}
+		else if (step.Name == Active)
 		{
 			ActiveIndex = step.Index;
-			Active = step.Name;
-
-			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
 		}
 
 		StateHasChanged();
@@ -174,13 +173,22 @@ public partial class Steps : ComponentBase
 
 		Children.Remove(child);
 
-		if (ActiveIndex == child.Index && Children.Count > 0)
+		if (ActiveIndex == child.Index)
 		{
-			ActiveIndex = Children[0].Index;
-			Active = Children[0].Name;
+			if (AutoSelectFirstStep && Children.Count > 0)
+			{
+				ActiveIndex = Children[0].Index;
 
-			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
+				if (ActiveChanged.HasDelegate)
+					await ActiveChanged.InvokeAsync(Children[0].Name);
+			}
+			else
+			{
+				ActiveIndex = -1;
+
+				if (ActiveChanged.HasDelegate)
+					await ActiveChanged.InvokeAsync(null);
+			}
 		}
 
 		StateHasChanged();
@@ -197,10 +205,9 @@ public partial class Steps : ComponentBase
 		if (ActiveIndex != step.Index)
 		{
 			ActiveIndex = step.Index;
-			Active = step.Name;
 
 			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
+				await ActiveChanged.InvokeAsync(step.Name);
 		}
 	}
 

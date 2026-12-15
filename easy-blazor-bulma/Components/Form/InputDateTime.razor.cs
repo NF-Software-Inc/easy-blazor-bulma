@@ -8,6 +8,7 @@ using Microsoft.JSInterop;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Numerics;
 
 namespace easy_blazor_bulma;
 
@@ -168,10 +169,12 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private readonly Type UnderlyingType = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
 	private bool IsNullable;
+	private bool IsInitialized;
 	private ILogger<InputDateTime<TValue>>? Logger;
 
 	private CultureInfo DisplayProvider => Culture ?? CultureInfo.CurrentCulture;
 	private CultureInfo FormatProvider => Culture ?? CultureInfo.InvariantCulture;
+	private string DecimalSeparator => FormatProvider.NumberFormat.NumberDecimalSeparator;
 
 	private string MainCssClass
 	{
@@ -264,37 +267,12 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 		// Get services
 		Logger = ServiceProvider.GetService<ILogger<InputDateTime<TValue>>>();
-
-		// Validation
-		if ((UnderlyingType == typeof(TimeSpan) || UnderlyingType == typeof(TimeOnly)) && Options.HasAnyFlag(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds) == false)
-		{
-			Options |= InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds;
-			Logger?.LogWarning("Must set at least one of ShowHours, ShowMinutes, or ShowSeconds flags when using {type} for InputDateTime to work correctly.", UnderlyingType.Name);
-		}
-
-		// Set required options
-		if (UnderlyingType == typeof(DateOnly) && Options.HasFlag(InputDateTimeOptions.ShowDate) == false)
-		{
-			Options |= InputDateTimeOptions.ShowDate;
-			Logger?.LogWarning("Must set ShowDate flag when using {type} for InputDateTime to work correctly.", nameof(DateOnly));
-		}
-
-		// Unset invalid options
-		if (UnderlyingType == typeof(DateOnly) && Options.HasAnyFlag(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds))
-		{
-			Options &= ~(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds);
-			Logger?.LogWarning("Cannot set ShowHours, ShowMinutes, or ShowSeconds flags when using {type} with InputDateTime.", nameof(DateOnly));
-		}
-
-		if ((UnderlyingType == typeof(TimeSpan) || UnderlyingType == typeof(TimeOnly)) && Options.HasFlag(InputDateTimeOptions.ShowDate))
-		{
-			Options &= ~InputDateTimeOptions.ShowDate;
-			Logger?.LogWarning("Cannot set ShowDate flag when using {type} with InputDateTime.", UnderlyingType.Name);
-		}
+		Options = GetValidatedOptions(Options, true);
 
 		// Set starting values
 		InitialValue = IsNullable && CurrentValue == null ? null : ValueAsDateTime;
 		PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
+		IsInitialized = true;
 	}
 
 	/// <inheritdoc />
@@ -323,8 +301,17 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 	public async override Task SetParametersAsync(ParameterView parameters)
 	{
 		var changed = parameters.TryGetValue<TValue>(nameof(Value), out var updated) && EqualityComparer<TValue>.Default.Equals(updated, Value) == false;
+		var log = IsInitialized && parameters.TryGetValue<InputDateTimeOptions>(nameof(Options), out var options) && GetValidatedOptions(options, false) != Options;
 
 		await base.SetParametersAsync(parameters);
+
+		if (IsInitialized)
+		{
+			var validated = GetValidatedOptions(Options, log);
+
+			if (validated != Options)
+				Options = validated;
+		}
 
 		if (changed)
 			PopoutValue = PopoutInitializer != null ? PopoutInitializer.Invoke(ValueAsDateTime) : ValueAsDateTime;
@@ -345,6 +332,96 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 		((IDisposable)this).Dispose();
 		GC.SuppressFinalize(this);
+	}
+
+	private InputDateTimeOptions GetValidatedOptions(InputDateTimeOptions options, bool log)
+	{
+		// Configure logging
+		var logger = log ? Logger : null;
+
+		// Default options
+		if (options == InputDateTimeOptions.None)
+		{
+			options = InputDateTimeOptions.ClickPopout | InputDateTimeOptions.PopoutBottom | InputDateTimeOptions.PopoutLeft | InputDateTimeOptions.ShowNowButton | InputDateTimeOptions.ShowResetButton | InputDateTimeOptions.UpdateOnPopoutChange | InputDateTimeOptions.UseAutomaticStatusColors | InputDateTimeOptions.ShowDate | InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.CloseOnDateClicked | InputDateTimeOptions.ValidateTextInput;
+			logger?.LogWarning("No options were provided for InputDateTime; applying default options.");
+		}
+
+		// Type checks
+		if ((UnderlyingType == typeof(TimeSpan) || UnderlyingType == typeof(TimeOnly)) && options.HasAnyFlag(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds) == false)
+		{
+			options |= InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds;
+			logger?.LogWarning("Must set at least one of ShowHours, ShowMinutes, or ShowSeconds flags when using {type} for InputDateTime to work correctly.", UnderlyingType.Name);
+		}
+
+		if (UnderlyingType == typeof(DateOnly) && options.HasFlag(InputDateTimeOptions.ShowDate) == false)
+		{
+			options |= InputDateTimeOptions.ShowDate;
+			logger?.LogWarning("Must set ShowDate flag when using {type} for InputDateTime to work correctly.", nameof(DateOnly));
+		}
+
+		if (UnderlyingType == typeof(DateOnly) && options.HasAnyFlag(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds))
+		{
+			options &= ~(InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds);
+			logger?.LogWarning("Cannot set ShowHours, ShowMinutes, or ShowSeconds flags when using {type} with InputDateTime.", nameof(DateOnly));
+		}
+
+		if ((UnderlyingType == typeof(TimeSpan) || UnderlyingType == typeof(TimeOnly)) && options.HasFlag(InputDateTimeOptions.ShowDate))
+		{
+			options &= ~InputDateTimeOptions.ShowDate;
+			logger?.LogWarning("Cannot set ShowDate flag when using {type} with InputDateTime.", UnderlyingType.Name);
+		}
+
+		if (UnderlyingType == typeof(DateTime) && options.HasAnyFlag(InputDateTimeOptions.ShowDate | InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds) == false)
+		{
+			options |= InputDateTimeOptions.ShowDate | InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes;
+			logger?.LogWarning("Must set at least one of ShowDate, ShowHours, ShowMinutes, or ShowSeconds flags when using {type} for InputDateTime to work correctly.", nameof(DateTime));
+		}
+
+		// Popout checks
+		if (options.HasAnyFlag(InputDateTimeOptions.NoPopout | InputDateTimeOptions.HoverPopout | InputDateTimeOptions.ClickPopout) == false)
+		{
+			options |= InputDateTimeOptions.NoPopout;
+			logger?.LogInformation("No popout trigger option set for InputDateTime; defaulting to NoPopout.");
+		}
+
+		if (options.HasFlag(InputDateTimeOptions.NoPopout) && options.HasAnyFlag(InputDateTimeOptions.HoverPopout | InputDateTimeOptions.ClickPopout))
+		{
+			options &= ~(InputDateTimeOptions.HoverPopout | InputDateTimeOptions.ClickPopout);
+			logger?.LogInformation("Cannot combine NoPopout with HoverPopout or ClickPopout for InputDateTime.");
+		}
+
+		if (options.HasAllFlags(InputDateTimeOptions.PopoutTop | InputDateTimeOptions.PopoutBottom))
+		{
+			options &= ~InputDateTimeOptions.PopoutTop;
+			logger?.LogInformation("Cannot set both PopoutTop and PopoutBottom for InputDateTime.");
+		}
+
+		if (options.HasAllFlags(InputDateTimeOptions.PopoutLeft | InputDateTimeOptions.PopoutRight))
+		{
+			options &= ~InputDateTimeOptions.PopoutRight;
+			logger?.LogInformation("Cannot set both PopoutLeft and PopoutRight for InputDateTime.");
+		}
+
+		// Missing parts checks
+		if (options.HasAnyFlag(InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds) && options.HasFlag(InputDateTimeOptions.ShowHours) == false)
+		{
+			options |= InputDateTimeOptions.ShowHours;
+			logger?.LogWarning("Added ShowHours because InputDateTime requires hours when minutes or seconds are displayed.");
+		}
+
+		if (options.HasFlag(InputDateTimeOptions.ShowHours) && options.HasFlag(InputDateTimeOptions.ShowMinutes) == false && options.HasFlag(InputDateTimeOptions.ShowSeconds))
+		{
+			options |= InputDateTimeOptions.ShowMinutes;
+			logger?.LogWarning("Added ShowMinutes because InputDateTime cannot skip minutes between hours and seconds.");
+		}
+
+		if (options.HasFlag(InputDateTimeOptions.ConvertDecimals) && (options.HasFlag(InputDateTimeOptions.ShowDate) || BitOperations.PopCount((uint)(options & (InputDateTimeOptions.ShowHours | InputDateTimeOptions.ShowMinutes | InputDateTimeOptions.ShowSeconds))) < 2))
+		{
+			options &= ~InputDateTimeOptions.ConvertDecimals;
+			logger?.LogWarning("ConvertDecimals requires at least two of ShowHours, ShowMinutes, or ShowSeconds and cannot be combined with ShowDate for InputDateTime.");
+		}
+
+		return options;
 	}
 
 	/// <inheritdoc />
@@ -368,31 +445,11 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			}
 		}
 
-		// Fix formatting
-		if (string.IsNullOrWhiteSpace(value) == false)
-		{
-			if (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.All(char.IsDigit))
-				value = $"{value}:00:00";
-
-			if (value.StartsWith(':'))
-				value = $"0{value}";
-
-			if (value.EndsWith(':'))
-				value = $"{value}00";
-		}
-
 		// Try parse
 		try
 		{
-			if (string.IsNullOrWhiteSpace(value) == false && Options.HasFlag(InputDateTimeOptions.ConvertDecimals) && value.Count(x => x == '.') == 1)
-			{
-				var parts = value.Split('.');
-
-				if (float.TryParse($"0.{parts[1]}", CultureInfo.InvariantCulture, out var parsed) && (parsed * 60.0) < 59.5)
-					value = $"{parts[0]}:{((int)Math.Round(parsed * 60.0)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0')}";
-				else
-					throw new FormatException("Failed converting decimal to minutes or seconds.");
-			}
+			if (string.IsNullOrWhiteSpace(value) == false)
+				value = FixStringFormatting(value);
 
 			if (string.IsNullOrWhiteSpace(value))
 			{
@@ -433,6 +490,45 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			validationErrorMessage = string.Format(DisplayProvider, "The {0} could not be parsed as a date or time. Example: 2024-02-08 03:15:43", DisplayName ?? FieldIdentifier.FieldName);
 			return false;
 		}
+	}
+
+	private string FixStringFormatting(string value)
+	{
+		// Invalid start
+		if (value.StartsWith(':') || (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.StartsWith(DecimalSeparator)))
+			value = $"0{value}";
+
+		// Invalid end
+		if (value.EndsWith(':') || (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.EndsWith(DecimalSeparator)))
+			value = $"{value}00";
+
+		// Decimal values
+		if (Options.HasFlag(InputDateTimeOptions.ConvertDecimals) && value.Split(DecimalSeparator).Length - 1 == 1)
+		{
+			var parts = value.Split(DecimalSeparator);
+
+			if (float.TryParse($"0.{parts[1]}", CultureInfo.InvariantCulture, out var partial) == false)
+				throw new FormatException("Failed converting decimal to minutes or seconds.");
+
+			var end = (partial * 60.0F) < 59.5F ? ((int)Math.Round(partial * 60.0F)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0') : "59";
+
+			value = $"{parts[0]}:{end}";
+		}
+
+		// Integral values
+		if (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.All(char.IsDigit))
+			value = $"{value}:00:00";
+
+		// Custom display parsing
+		if (Options.HasAllFlags(InputDateTimeOptions.ShowDate | InputDateTimeOptions.ShowHours) && Options.HasFlag(InputDateTimeOptions.ShowMinutes) == false)
+		{
+			var parts = value.Split(' ');
+
+			if (parts.Length > 1 && parts[1].Length is > 0 and <= 2 && parts[1].All(char.IsDigit))
+				value = $"{value}:00";
+		}
+
+		return value;
 	}
 
 	/// <inheritdoc />
@@ -508,10 +604,18 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 			ResetStatus();
 	}
 
+	private async Task OnMainInputClicked(MouseEventArgs args)
+	{
+		if (Options.HasFlag(InputDateTimeOptions.ClickPopout))
+			OpenPopout();
+	}
+
 	private async Task OnMainInputFocus(FocusEventArgs args)
 	{
 		IsFocused = true;
-		OpenPopout();
+
+		if (Options.HasFlag(InputDateTimeOptions.ClickPopout))
+			OpenPopout();
 
 		await AdditionalAttributes.InvokeEventCallbackAsync("onfocus", args);
 	}
@@ -572,7 +676,9 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private void UpdateDisplayMode(PopoutDisplayMode displayMode)
 	{
-		IsPopoutDisplayed = true;
+		if (Options.HasFlag(InputDateTimeOptions.ClickPopout))
+			IsPopoutDisplayed = true;
+
 		DisplayMode = displayMode;
 	}
 

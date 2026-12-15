@@ -22,24 +22,36 @@
 				<Label For="() => InputModel.DateTimeTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDateTime @bind-Value=InputModel.DateTimeTest @bind-Value:after="OnDateTimeChanged" @onfocus="OnDateTimeFocus" StartOfWeek="DayOfWeek.Monday" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.DateTimeTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.DateOnlyTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDateTime @bind-Value=InputModel.DateOnlyTest Options="DateOnlyOptions" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.DateOnlyTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.FullDateTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDateTime @bind-Value=InputModel.FullDateTest Options="DateBelowOptions" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.FullDateTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.PopoutInitializerTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDateTime @bind-Value=InputModel.PopoutInitializerTest Options="PopoutInitializerOptions" StepMinutes="15" PopoutInitializer="RoundTo15Minutes" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.PopoutInitializerTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">

@@ -27,30 +27,45 @@
 				<Label For="() => InputModel.TimeSpanTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDuration @bind-Value=InputModel.TimeSpanTest />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.TimeSpanTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.TimeOnlyTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDuration @bind-Value=InputModel.TimeOnlyTest Options="Options" StepSeconds="30" StepMilliseconds="50" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.TimeOnlyTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.SignedTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDuration @bind-Value=InputModel.SignedTest Options="SignedOptions" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.SignedTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.RollupTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDuration @bind-Value=InputModel.RollupTest Options="RollupOptions" StepMinutes="15" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.RollupTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
 				<Label For="() => InputModel.FormattedTest" TooltipMode="TooltipDisplayMode" />
 				<div class="control has-icons-left has-icons-right">
 					<InputDuration @bind-Value=InputModel.FormattedTest Options="SignedOptions" Formatter="FormatDuration" />
+					<div class="help is-danger">
+						<ValidationMessage For="() => InputModel.FormattedTest" />
+					</div>
 				</div>
 			</div>
 			<div class="field">
