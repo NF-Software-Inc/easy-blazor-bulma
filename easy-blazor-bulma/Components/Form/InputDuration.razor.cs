@@ -193,6 +193,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private CultureInfo DisplayProvider => Culture ?? CultureInfo.CurrentCulture;
 	private CultureInfo FormatProvider => Culture ?? CultureInfo.InvariantCulture;
+	private string DecimalSeparator => FormatProvider.NumberFormat.NumberDecimalSeparator;
 
 	private string MainCssClass
 	{
@@ -482,7 +483,14 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 		if (Options.HasFlag(InputDurationOptions.UseAutomaticStatusColors))
 			ResetStatus();
 
-		var valid = new[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '.', ':' };
+		var valid = new HashSet<char>(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', ':']);
+
+		if (Options.HasFlag(InputDurationOptions.ShowDays))
+			valid.Add('.');
+
+		foreach (var character in DecimalSeparator)
+			if (valid.Contains(character) == false)
+				valid.Add(character);
 
 		if (string.IsNullOrWhiteSpace(value) == false && Options.HasFlag(InputDurationOptions.ValidateTextInput))
 		{
@@ -493,7 +501,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 				if (Options.HasFlag(InputDurationOptions.UseAutomaticStatusColors))
 					DisplayStatus |= InputStatus.BackgroundDanger;
 
-				validationErrorMessage = string.Format(DisplayProvider, "The {0} field must contain only digits, '-', '.', and ':'.", DisplayName ?? FieldIdentifier.FieldName);
+				validationErrorMessage = string.Format(DisplayProvider, "The {0} field must contain only: {1}.", DisplayName ?? FieldIdentifier.FieldName, string.Join(", ", valid.Select(x => $"'{x}'")));
 				return false;
 			}
 
@@ -508,9 +516,19 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 				return false;
 			}
 
-			var allowedPeriods = Options.HasAllFlags(InputDurationOptions.ShowDays | InputDurationOptions.ShowMilliseconds) && Options.HasFlag(InputDurationOptions.DisplayDaysAsHours) == false ? 2 : 1;
+			var allowedPeriods = Options.HasFlag(InputDurationOptions.ShowDays) ? 1 : 0;
+			var allowedDecimals = Options.HasAnyFlag(InputDurationOptions.ShowMilliseconds | InputDurationOptions.ConvertDecimals) ? 1 : 0;
 
-			if (value.Count(x => x == '-') > 1 || value.Count(x => x == '.') > allowedPeriods || value.Count(x => x == ':') > 2)
+			if (DecimalSeparator == ".")
+			{
+				allowedPeriods += allowedDecimals;
+				allowedDecimals = allowedPeriods;
+			}
+
+			var periods = value.Count(x => x == '.');
+			var decimals = value.Split(DecimalSeparator).Length - 1;
+
+			if (value.Count(x => x == '-') > 1 || value.Count(x => x == ':') > 2 || periods > allowedPeriods || decimals > allowedDecimals)
 			{
 				result = default;
 
@@ -532,7 +550,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 				return false;
 			}
 
-			if (Options.HasFlag(InputDurationOptions.DisplayMinutesAsSeconds) && Options.HasFlag(InputDurationOptions.ShowMilliseconds) == false && value.Contains('.'))
+			if (Options.HasFlag(InputDurationOptions.DisplayMinutesAsSeconds) && Options.HasFlag(InputDurationOptions.ShowMilliseconds) == false && value.Contains(DecimalSeparator))
 			{
 				result = default;
 
@@ -599,17 +617,17 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 		if (negative)
 			value = value.TrimStart('-');
 
-		if (value.StartsWith('.') || value.StartsWith(':'))
+		if (value.StartsWith(DecimalSeparator) || value.StartsWith(':'))
 			value = $"0{value}";
 
 		// Invalid end
-		if (value.EndsWith('.') || value.EndsWith(':'))
+		if (value.EndsWith(DecimalSeparator) || value.EndsWith(':'))
 			value = $"{value}00";
 
 		// Decimal values
-		if (Options.HasFlag(InputDurationOptions.ConvertDecimals) && value.Count(x => x == '.') == 1)
+		if (Options.HasFlag(InputDurationOptions.ConvertDecimals) && value.Split(DecimalSeparator).Length - 1 == 1)
 		{
-			var parts = value.Split('.');
+			var parts = value.Split(DecimalSeparator);
 
 			if (float.TryParse($"0.{parts[1]}", CultureInfo.InvariantCulture, out var partial) == false)
 				throw new FormatException("Failed converting decimal to minutes or seconds.");
@@ -617,6 +635,10 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 			var end = (partial * 60.0F) < 59.5F ? ((int)Math.Round(partial * 60.0F)).ToString(CultureInfo.InvariantCulture).PadLeft(2, '0') : "59";
 
 			value = $"{parts[0]}:{end}";
+		}
+		else if (DecimalSeparator != "." && value.Contains(DecimalSeparator))
+		{
+			value = value.Replace(DecimalSeparator, ".");
 		}
 
 		// Integral values
@@ -741,7 +763,7 @@ public partial class InputDuration<[DynamicallyAccessedMembers(DynamicallyAccess
 		if (Options.HasFlag(InputDurationOptions.ShowMilliseconds))
 		{
 			if (Options.HasAnyFlag(InputDurationOptions.ShowDays | InputDurationOptions.ShowHours | InputDurationOptions.ShowMinutes | InputDurationOptions.ShowSeconds))
-				formatted += '.';
+				formatted += DecimalSeparator;
 
 			formatted += value.ToString("fff", FormatProvider);
 		}

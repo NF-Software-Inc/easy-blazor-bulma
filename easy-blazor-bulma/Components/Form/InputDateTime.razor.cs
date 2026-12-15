@@ -174,6 +174,7 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 
 	private CultureInfo DisplayProvider => Culture ?? CultureInfo.CurrentCulture;
 	private CultureInfo FormatProvider => Culture ?? CultureInfo.InvariantCulture;
+	private string DecimalSeparator => FormatProvider.NumberFormat.NumberDecimalSeparator;
 
 	private string MainCssClass
 	{
@@ -494,17 +495,17 @@ public partial class InputDateTime<[DynamicallyAccessedMembers(DynamicallyAccess
 	private string FixStringFormatting(string value)
 	{
 		// Invalid start
-		if (value.StartsWith(':') || (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.StartsWith('.')))
+		if (value.StartsWith(':') || (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.StartsWith(DecimalSeparator)))
 			value = $"0{value}";
 
 		// Invalid end
-		if (value.EndsWith(':') || (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.EndsWith('.')))
+		if (value.EndsWith(':') || (Options.HasFlag(InputDateTimeOptions.ShowDate) == false && value.EndsWith(DecimalSeparator)))
 			value = $"{value}00";
 
 		// Decimal values
-		if (Options.HasFlag(InputDateTimeOptions.ConvertDecimals) && value.Count(x => x == '.') == 1)
+		if (Options.HasFlag(InputDateTimeOptions.ConvertDecimals) && value.Split(DecimalSeparator).Length - 1 == 1)
 		{
-			var parts = value.Split('.');
+			var parts = value.Split(DecimalSeparator);
 
 			if (float.TryParse($"0.{parts[1]}", CultureInfo.InvariantCulture, out var partial) == false)
 				throw new FormatException("Failed converting decimal to minutes or seconds.");
