@@ -7,11 +7,17 @@ using System.Diagnostics.CodeAnalysis;
 namespace easy_blazor_bulma;
 
 /// <summary>
-/// An input component for toggling boolean values. Supported types are <see cref="bool"/>.
+/// An input component for toggling boolean values. Supported types are <see cref="bool"/> and nullable <see cref="bool"/>.
 /// </summary>
-/// <typeparam name="TValue"></typeparam>
+/// <typeparam name="TValue">The bound value type: <see cref="bool"/> or nullable <see cref="bool"/>.</typeparam>
 /// <remarks>
-/// There are 4 additional attributes that can be used: div-class, label-class, tooltip-class, and data-tooltip. The first 3 apply CSS classes to the resulting elements as per their names. The last adds a hover tooltip to the element.
+/// <para><b>Additional attributes for custom styling and tooltips:</b></para>
+/// <list type="bullet">
+///   <item><term><c>div-class</c></term><description>Classes added to the outer switch container.</description></item>
+///   <item><term><c>label-class</c></term><description>Classes added to the switch label.</description></item>
+///   <item><term><c>tooltip-class</c></term><description>Classes added to the tooltip wrapper.</description></item>
+///   <item><term><c>data-tooltip</c></term><description>Adds a hover tooltip to the element when not provided via <see cref="DisplayAttribute.Description"/>.</description></item>
+/// </list>
 /// </remarks>
 public partial class InputSwitch<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputBase<TValue>
 {
