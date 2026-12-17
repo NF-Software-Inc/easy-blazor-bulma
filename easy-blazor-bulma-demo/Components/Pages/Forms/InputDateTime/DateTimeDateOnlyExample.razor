@@ -9,6 +9,9 @@
                 <Label For="() => InputModel.DateOnlyTest" TooltipMode="TooltipDisplayMode" />
                 <div class="control has-icons-left has-icons-right">
                     <InputDateTime @bind-Value="InputModel.DateOnlyTest" Options="DateOnlyOptions" />
+                    <div class="help is-danger">
+                        <ValidationMessage For="() => InputModel.DateOnlyTest" />
+                    </div>
                 </div>
             </div>
         </EditForm>

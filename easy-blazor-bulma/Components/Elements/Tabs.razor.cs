@@ -38,22 +38,28 @@ public partial class Tabs : ComponentBase
 	public bool IsCentered { get; set; } = true;
 
     /// <summary>
-    /// Uses the more classic style with borders for elements in the tab bar.
+    /// Style to use the more classic style with borders for elements in the tab bar.
     /// </summary>
     [Parameter]
     public bool IsBoxed { get; set; }
 
     /// <summary>
-    /// Uses mutually exclusive tabs (like radio buttons) for elements in the tab bar.
+    /// Style to use mutually exclusive tabs (like radio buttons) for elements in the tab bar.
     /// </summary>
     [Parameter]
     public bool IsToggle { get; set; } = true;
 
     /// <summary>
-    /// Rounds the first and last elements in the tab bar. Requires <see cref="IsToggle"/> to be true.
+    /// Style to round the first and last elements in the tab bar. Requires <see cref="IsToggle"/> to be true.
     /// </summary>
     [Parameter]
 	public bool IsRounded { get; set; } = true;
+
+	/// <summary>
+	/// Automatically selects the first tab when no <see cref="Active"/> tab is specified.
+	/// </summary>
+	[Parameter]
+	public bool AutoSelectFirstTab { get; set; } = true;
 
 	/// <summary>
 	/// Event that occurs when an item in the tab bar is clicked.
@@ -111,39 +117,26 @@ public partial class Tabs : ComponentBase
 	}
 
 	/// <inheritdoc/>
-	protected async override Task OnInitializedAsync()
+	protected override void OnInitialized()
 	{
 		Logger = ServiceProvider.GetService<ILogger<Tabs>>();
-
-		if (ActiveIndex == -1 && Children.Count > 0)
-		{
-			ActiveIndex = Children[0].Index;
-			Active = Children[0].Name;
-
-			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
-		}
 	}
 
 	/// <inheritdoc/>
-	protected override void OnParametersSet()
+	public override async Task SetParametersAsync(ParameterView parameters)
 	{
-		base.OnParametersSet();
+		var previous = Active;
+		var indexed = Children.FirstOrDefault(x => x.Index == ActiveIndex)?.Name;
 
-		var active = Children.FirstOrDefault(x => x.Index == ActiveIndex);
+		if (parameters.TryGetValue<string?>(nameof(Active), out var active) && active != previous && active != indexed)
+			ActiveIndex = string.IsNullOrEmpty(active) == false ? Children.FirstOrDefault(x => x.Name == active)?.Index ?? -1 : -1;
 
-		if ((active != null && Active != active.Name) || (active == null && string.IsNullOrWhiteSpace(Active) == false))
-		{
-			if (string.IsNullOrWhiteSpace(Active) == false)
-				ActiveIndex = Children.FirstOrDefault(x => x.Name == Active)?.Index ?? -1;
-			else
-				ActiveIndex = -1;
-		}
+		await base.SetParametersAsync(parameters);
 	}
 
 	internal async Task AddChild(Tab tab)
 	{
-		if (tab.Name == null)
+		if (string.IsNullOrEmpty(tab.Name))
 		{
 			Logger?.LogError("Tabs must have a name assigned.");
 			return;
@@ -152,13 +145,19 @@ public partial class Tabs : ComponentBase
 		tab.Index = Children.Count != 0 ? Children.Max(x => x.Index) + 1 : 0;
 		Children.Add(tab);
 
-		if (ActiveIndex == -1)
+		if (string.IsNullOrEmpty(Active))
+		{
+			if (AutoSelectFirstTab && ActiveIndex == -1 && Children.Count == 1)
+			{
+				ActiveIndex = tab.Index;
+
+				if (ActiveChanged.HasDelegate)
+					await ActiveChanged.InvokeAsync(tab.Name);
+			}
+		}
+		else if (tab.Name == Active)
 		{
 			ActiveIndex = tab.Index;
-			Active = tab.Name;
-
-			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
 		}
 
 		StateHasChanged();
@@ -176,13 +175,22 @@ public partial class Tabs : ComponentBase
 
 		Children.Remove(child);
 
-		if (ActiveIndex == child.Index && Children.Count > 0)
+		if (ActiveIndex == child.Index)
 		{
-			ActiveIndex = Children[0].Index;
-			Active = Children[0].Name;
+			if (AutoSelectFirstTab && Children.Count > 0)
+			{
+				ActiveIndex = Children[0].Index;
 
-			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
+				if (ActiveChanged.HasDelegate)
+					await ActiveChanged.InvokeAsync(Children[0].Name);
+			}
+			else
+			{
+				ActiveIndex = -1;
+
+				if (ActiveChanged.HasDelegate)
+					await ActiveChanged.InvokeAsync(null);
+			}
 		}
 
 		StateHasChanged();
@@ -199,10 +207,9 @@ public partial class Tabs : ComponentBase
 		if (ActiveIndex != tab.Index)
 		{
 			ActiveIndex = tab.Index;
-			Active = tab.Name;
 
 			if (ActiveChanged.HasDelegate)
-				await ActiveChanged.InvokeAsync(Active);
+				await ActiveChanged.InvokeAsync(tab.Name);
 		}
 	}
 

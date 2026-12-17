@@ -9,6 +9,9 @@
                 <Label For="() => InputModel.SignedTest" TooltipMode="TooltipDisplayMode" />
                 <div class="control has-icons-left has-icons-right">
                     <InputDuration @bind-Value="InputModel.SignedTest" Options="SignedOptions" />
+                    <div class="help is-danger">
+                        <ValidationMessage For="() => InputModel.SignedTest" />
+                    </div>
                 </div>
             </div>
         </EditForm>

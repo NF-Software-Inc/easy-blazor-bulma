@@ -9,6 +9,9 @@
                 <Label For="() => InputModel.DateTimeTest" TooltipMode="TooltipDisplayMode" />
                 <div class="control has-icons-left has-icons-right">
                     <InputDateTime @bind-Value=InputModel.DateTimeTest @bind-Value:after="OnDateTimeChanged" @onfocus="OnDateTimeFocus" StartOfWeek="DayOfWeek.Monday" />
+                    <div class="help is-danger">
+                        <ValidationMessage For="() => InputModel.DateTimeTest" />
+                    </div>
                 </div>
             </div>
             <div class="field">

@@ -20,10 +20,10 @@ public static class MauiProgram
 
         #if DEBUG
         builder.Logging.ClearProviders();
-		    builder.Logging.AddBrowserLogger(x =>
-		    {
-			    x.LogLevels = [LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical];
-		    });
+		builder.Logging.AddBrowserLogger(x =>
+		{
+			x.LogLevels = [LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical];
+		});
 
 		builder.Services.AddBlazorWebViewDeveloperTools();
         #endif

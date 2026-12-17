@@ -9,6 +9,9 @@
                 <Label For="() => InputModel.TimeOnlyTest" TooltipMode="TooltipDisplayMode" />
                 <div class="control has-icons-left has-icons-right">
                     <InputDuration @bind-Value="InputModel.TimeOnlyTest" Options="Options" StepSeconds="30" StepMilliseconds="50" />
+                    <div class="help is-danger">
+                        <ValidationMessage For="() => InputModel.TimeOnlyTest" />
+                    </div>
                 </div>
             </div>
         </EditForm>

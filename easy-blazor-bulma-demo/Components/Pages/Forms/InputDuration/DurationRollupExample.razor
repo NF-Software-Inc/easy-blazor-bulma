@@ -11,6 +11,9 @@
                 <Label For="() => InputModel.RollupTest" TooltipMode="TooltipDisplayMode" />
                 <div class="control has-icons-left has-icons-right">
                     <InputDuration @bind-Value="InputModel.RollupTest" Options="RollupOptions" StepMinutes="15" />
+                    <div class="help is-danger">
+                        <ValidationMessage For="() => InputModel.RollupTest" />
+                    </div>
                 </div>
             </div>
             <div class="field">

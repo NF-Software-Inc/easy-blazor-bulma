@@ -9,6 +9,9 @@
                 <Label For="() => InputModel.FullDateTest" TooltipMode="TooltipDisplayMode" />
                 <div class="control has-icons-left has-icons-right">
                     <InputDateTime @bind-Value="InputModel.FullDateTest" Options="DateBelowOptions" />
+                    <div class="help is-danger">
+                        <ValidationMessage For="() => InputModel.FullDateTest" />
+                    </div>
                 </div>
             </div>
             <div class="field">
