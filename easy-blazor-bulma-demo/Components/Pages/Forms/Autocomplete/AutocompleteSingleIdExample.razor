@@ -22,8 +22,22 @@
 
     <div class="column">
         <Message Color="BulmaColors.Green">
-            <p class="block">This input binds the selected applicant's ID instead of the full object.</p>
+            <p class="block">Demonstrates binding only the selected item's ID (<code>int?</code>) instead of the full object using <code>ValueSelector</code>.</p>
             <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>dropdown-class</code>: Applies Bulma's <code>is-fullwidth</code> class to the dropdown menu.</li>
+                        <li><code>@@bind-Value</code>: Two-way binds to a nullable <code>int?</code> ID.</li>
+                        <li><code>ValueSelector</code>: Extracts the bound ID (<code>x.Id</code>) from each item.</li>
+                        <li><code>DisplayValue</code>: Selects the text (<code>x.Name</code>) displayed for each item.</li>
+                        <li><code>DisplayFilter</code>: Filters items whose name starts with the typed text (case-insensitive).</li>
+                        <li><code>Items</code>: Supplies initial items that update after first render.</li>
+                        <li><code>UseArrowKeyNavigation</code>: Disables arrow-key navigation in the dropdown.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
                 <p>Selected applicant ID: @(InputModel.SelectedApplicantId?.ToString() ?? "Null")</p>
             </div>
         </Message>

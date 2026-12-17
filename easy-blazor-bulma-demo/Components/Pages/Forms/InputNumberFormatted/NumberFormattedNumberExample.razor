@@ -2,14 +2,44 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label For="() => InputModel.NumberTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left">
-            <InputNumberFormatted @bind-Value="InputModel.NumberTest" DisplayFormat="N0" />
-        </div>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label For="() => InputModel.NumberTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left">
+                    <InputNumberFormatted @bind-Value="InputModel.NumberTest" DisplayFormat="N0" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates <code>InputNumberFormatted</code> bound to a nullable <code>int?</code> with thousands separators when unfocused.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a nullable <code>int?</code> value.</li>
+                        <li><code>DisplayFormat</code>: Formats the unfocused input text with thousands separators and no decimals (<code>N0</code>).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p><strong>Try it:</strong> Click into the input to edit the raw integer, then click outside it to see thousands separators.</p>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Number Test: @(InputModel.NumberTest?.ToString() ?? "Null")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();

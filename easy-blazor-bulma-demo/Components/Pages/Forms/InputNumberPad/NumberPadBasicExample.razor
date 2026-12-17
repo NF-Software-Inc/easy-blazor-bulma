@@ -1,14 +1,41 @@
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label class="is-size-4" data-tooltip="Input to test modifying a non-nullable int value." TValue="int" DisplayText="Int Test" TooltipMode="TooltipDisplayMode" />
-        <div class="control">
-            <InputNumberPad @bind-Value="InputModel.IntTest" CustomButtonText="Add 5" OnCustomButtonClicked="AddFive" />
-        </div>
-        <p class="block">Current value is: @InputModel.IntTest</p>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label class="is-size-4" data-tooltip="Input to test modifying a non-nullable int value." TValue="int" DisplayText="Int Test" TooltipMode="TooltipDisplayMode" />
+                <div class="control">
+                    <InputNumberPad @bind-Value="InputModel.IntTest" CustomButtonText="Add 5" OnCustomButtonClicked="AddFive" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Basic usage of <code>InputNumberPad</code> bound to a non-nullable <code>int</code> with a custom action button.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>@@bind-Value</code>: Two-way binds to a non-nullable <code>int</code> value.</li>
+                        <li><code>CustomButtonText</code>: Sets the label of the custom keypad button to <code>Add 5</code>.</li>
+                        <li><code>OnCustomButtonClicked</code>: Runs <code>AddFive</code> when the custom button is clicked.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Int Test: @InputModel.IntTest</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();

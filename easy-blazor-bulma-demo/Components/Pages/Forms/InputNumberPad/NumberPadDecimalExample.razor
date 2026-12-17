@@ -2,15 +2,44 @@
 
 @namespace easy_blazor_bulma_demo.Components.Pages.Forms
 
-<EditForm Model="InputModel">
-    <div class="field">
-        <Label class="is-size-4" For="() => InputModel.DecimalTest" TooltipMode="TooltipDisplayMode" />
-        <div class="control has-icons-left">
-            <InputNumberPad class="is-secondary" button-class="is-primary" @bind-Value="InputModel.DecimalTest" IsRounded="false" DisplayInput="true" />
-        </div>
-        <p class="block">Current value is: @InputModel.DecimalTest</p>
+<div class="columns">
+    <div class="column">
+        <EditForm Model="InputModel">
+            <div class="field">
+                <Label class="is-size-4" For="() => InputModel.DecimalTest" TooltipMode="TooltipDisplayMode" />
+                <div class="control has-icons-left">
+                    <InputNumberPad class="is-secondary" button-class="is-primary" @bind-Value="InputModel.DecimalTest" IsRounded="false" DisplayInput="true" />
+                </div>
+            </div>
+        </EditForm>
     </div>
-</EditForm>
+
+    <div class="column">
+        <Message Color="BulmaColors.Green">
+            <p class="block">Demonstrates <code>InputNumberPad</code> bound to a nullable <code>decimal?</code> with an inline text input and custom button styling.</p>
+            <div class="is-size-7">
+                <p>Parameters used:</p>
+                <div class="content">
+                    <ul>
+                        <li><code>class</code>: Applies Bulma's <code>is-secondary</code> class to the component.</li>
+                        <li><code>button-class</code>: Applies Bulma's <code>is-primary</code> class to keypad buttons.</li>
+                        <li><code>@@bind-Value</code>: Two-way binds to a nullable <code>decimal?</code> value.</li>
+                        <li><code>IsRounded</code>: Disables rounded corners on the keypad buttons (<code>false</code>).</li>
+                        <li><code>DisplayInput</code>: Shows the editable text input above the keypad (<code>true</code>).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="is-size-7 mt-4">
+                <p>Current value:</p>
+                <div class="content">
+                    <ul>
+                        <li>Nullable Decimal Test: @(InputModel.DecimalTest?.ToString() ?? "Null")</li>
+                    </ul>
+                </div>
+            </div>
+        </Message>
+    </div>
+</div>
 
 @code {
     private readonly PageModel InputModel = new();
